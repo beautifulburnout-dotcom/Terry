@@ -292,23 +292,23 @@ function setupExtra(s){
  const sc=s.scene,k=sc.kind,sp=extraSpec(s.index),a=(...args)=>s.actor(...args);
  s.p.x=sp.startX;s.extra={phase:0,timer:0,activated:false,passed:false,slow:false,checked:[false,false]};s.hydro=0;s.traction=1;
  if(k==='cycle')s.bike=a('bike',-4.55,27,4.8,{yaw:0});
- if(k==='shop')s.turncar=a('turncar',2.65,112,8.5,{yaw:Math.PI,colour:'#b3c5c9'});
+ if(k==='shop')s.turncar=a('turncar',2.65,112,8.5,{yaw:Math.PI,hidden:true,colour:'#b3c5c9'});
  if(k==='right'){
    for(let d of [65,73,81])a('queue',1.55,d,0,{yaw:Math.PI,brake:true});
    for(let d of [69,77])a('queue',4.65,d,0,{yaw:Math.PI,brake:true,colour:'#c3c5bd'});
-   s.bike=a('motorbike',3.12,112,0,{yaw:Math.PI,colour:'#a75145'});
+   s.bike=a('motorbike',3.12,112,0,{yaw:Math.PI,hidden:true,colour:'#a75145'});
  }
  if(k==='leadped'){s.lead=a('lead',-2.65,37,11.2,{yaw:0,brake:false});s.ped=a('ped',-6.15,sc.hazard,0,{active:false,walking:false,end:6.3})}
  if(k==='emergency'){
    s.emergency=a('emergency',42,sc.junction,0,{yaw:-Math.PI/2,hidden:true,colour:'#e5e8e3'});
-   for(let d of [45,96,118])a('queue',2.65,d,0,{yaw:Math.PI,brake:true});
+   s.traffic=[96,118].map(d=>a('oncoming',2.65,d,8.3,{yaw:Math.PI,brake:false,colour:'#a3b5bc'}));
  }
  if(k==='darkped'){s.ped=a('ped',-4.65,sc.hazard,1.3,{shirt:'#16191e',walking:true,dark:true});s.otherPed=a('ped',-5.15,sc.hazard+7,1.25,{shirt:'#ddd8bd',walking:true})}
  if(k==='hydro')s.stopped=a('stopped',-3.45,355,0,{yaw:0,brake:true,colour:'#bfbfc0',hazard:true});
- if(k==='collision')s.cross=a('cross',57,sc.junction,0,{yaw:-Math.PI/2,active:false,colour:'#aabcb1'});
- if(k==='glare'){s.ped=a('ped',-4.9,sc.hazard,0,{walking:false,shirt:'#c7c0a4',active:false});s.oncoming=a('oncoming',2.6,130,0,{yaw:Math.PI,colour:'#b1b5b6'})}
- if(k==='darkedge'){s.ped=a('ped',-5.35,sc.hazard,0,{walking:false,shirt:'#343039',active:false,dark:true});s.otherPed=a('ped',5.25,sc.hazard+7,0,{walking:false,shirt:'#494954',dark:true});s.oncoming=a('oncoming',2.65,133,0,{yaw:Math.PI,colour:'#b9babc'})}
- if(k==='alley')s.cross=a('cross',15,sc.junction,0,{yaw:-Math.PI/2,active:false,colour:'#c3bda9'});
+ if(k==='collision')s.cross=a('cross',57,sc.junction,0,{yaw:-Math.PI/2,active:false,hidden:true,colour:'#aabcb1'});
+ if(k==='glare'){s.ped=a('ped',-4.9,sc.hazard,0,{walking:false,shirt:'#c7c0a4',active:false});s.oncoming=a('oncoming',2.6,130,0,{yaw:Math.PI,hidden:true,colour:'#b1b5b6'})}
+ if(k==='darkedge'){s.ped=a('ped',-5.35,sc.hazard,0,{walking:false,shirt:'#343039',active:false,dark:true});s.otherPed=a('ped',5.25,sc.hazard+7,0,{walking:false,shirt:'#494954',dark:true});s.oncoming=a('oncoming',2.65,133,0,{yaw:Math.PI,hidden:true,colour:'#b9babc'})}
+ if(k==='alley')s.cross=a('cross',15,sc.junction,0,{yaw:-Math.PI/2,active:false,hidden:true,colour:'#c3bda9'});
 }
 function extraTraction(s){
  const k=s.scene.kind,p=s.p;
@@ -336,49 +336,48 @@ function stepExtra(s,dt,input,prevX,prevD){
  const age=()=>{e.timer+=dt;return e.timer};
  if(k==='cycle'){
    const b=s.bike;let gap=b.d-p.d;
-   if(!e.activated&&p.d>10&&gap<29){e.activated=true;e.timer=0}
+   if(!e.activated&&p.d>triggerAt(s,10)&&gap<29){e.activated=true;e.timer=0}
    if(e.activated){let t=age(),target=t<2.2?-1.85:t<4.7?-1.85:-4.65;let old=b.x;b.x=approach(b.x,target,1.25);b.d+=b.v*dt;b.yaw=Math.atan2((b.x-old)/dt,b.v);if(t>5.3)s.flags[0]=true;if(gap<15&&gap>-4&&km>35)s.hazardFast=true}
    else b.d+=b.v*dt;
    if(p.d>b.d+5||e.timer>6){s.flags[1]=!s.hazardFast}
  }
  if(k==='shop'){
    let a=s.turncar;
-   if(!e.activated&&p.d>10)e.activated=true;
+   if(!e.activated&&p.d>triggerAt(s,10)){e.activated=true;a.hidden=false}
    if(e.activated&&e.phase===0){advance(a,0,-8.5);if(a.d<=sc.junction+6){a.d=sc.junction+6;e.phase=1;e.timer=0}}
    if(e.phase===1){let t=age(),q=clamp(t/3.2,0,1),oldX=a.x,oldD=a.d;a.x=2.65-11.8*q*q;a.d=sc.junction+6-6*Math.sin(q*Math.PI/2);a.yaw=Math.atan2(a.x-oldX,a.d-oldD);if(q>=1){e.phase=2;a.hidden=true;s.flags[0]=true}}
    if(p.d>sc.junction+12)s.flags[1]=true;
  }
  if(k==='right'){
    const b=s.bike;
-   if(!e.activated&&p.d>15){e.activated=true;b.v=11.3}
+   if(!e.activated&&p.d>triggerAt(s,15)){e.activated=true;b.hidden=false;b.v=11.3}
    if(e.activated){advance(b,0,-b.v);if(b.d< -30)b.hidden=true}
    if(p.d>sc.junction-14&&p.d<sc.junction+9&&km>25)s.hazardFast=true;
    if(p.x>0&&p.d>sc.junction-9.5&&p.d<sc.junction+9.5){s.turn=true;if(b.d<p.d-5)s.flags[0]=true;else if(Math.abs(b.d-p.d)<17)s.caution('対向二輪車との間隔が不足している可能性');}
-   if(p.x>20&&Math.abs(p.d-sc.junction)<sp.crossHalf-.5&&Math.abs(normalizeAngle(p.yaw-Math.PI/2))<.65){s.flags[1]=true;s.clear();return}
+   if(p.x>(s.continuous?26:20)&&Math.abs(p.d-sc.junction)<sp.crossHalf-.5&&Math.abs(normalizeAngle(p.yaw-Math.PI/2))<.65){s.flags[1]=true;s.clear();return}
    if(p.d>sc.junction+20){s.status='route';p.v=0;return}
  }
  if(k==='leadped'){
    const a=s.lead,b=s.ped,gap=a.d-p.d-4.2;
    if(gap>0&&p.d>4)s.minGap=Math.min(s.minGap,gap);
-   if(!e.activated&&a.d>sc.hazard-14&&p.d>6){e.activated=true;e.phase=1;a.brake=true;b.active=true;b.walking=true}
+   if(!e.activated&&a.d>sc.hazard-14){e.activated=true;e.phase=1;a.brake=true;b.active=true;b.walking=true}
    if(e.phase===1){a.v=Math.max(0,a.v-7.5*dt);if(a.v<.01){e.phase=2;e.timer=0}}
    if(e.phase===2&&age()>3.3&&b.x>0){e.phase=3;a.brake=false}
    if(e.phase===3)a.v=Math.min(13.5,a.v+2.2*dt);
-   if(e.phase===0&&a.d>=sc.hazard-14)a.v=0; // wait for the player to approach before staging
-   else if(e.phase===0)a.v=11.2;
+   if(e.phase===0)a.v=11.2;
    a.d+=a.v*dt;if(b.active){b.x=Math.min(b.end,b.x+2.7*dt);b.walking=b.x<b.end}
    if(e.activated&&p.v<5.6&&gap>4)s.flags[0]=true;
    if(p.d>sc.hazard+10&&e.phase===3)s.flags[1]=true;
    if(gap>0&&gap<Math.max(2,p.v*.55)&&p.v>3&&Math.abs(p.x-a.x)<2){s.nearGapTime+=dt;if(s.nearGapTime>.55)s.deduct('distance','車間距離不保持',1)}else s.nearGapTime=0;
  }
  if(k==='emergency'){
-   const a=s.emergency;if(!e.activated&&p.d>18){e.activated=true;a.hidden=false;a.v=10}
+   const a=s.emergency;for(let c of s.traffic||[]){advance(c,0,-c.v);if(c.d<-36)c.hidden=true}if(!e.activated&&p.d>triggerAt(s,18)){e.activated=true;a.hidden=false;a.v=10}
    if(e.activated&&!a.hidden){advance(a,-10,0);if(a.x<-38){a.hidden=true;s.flags[0]=true}}
    if(p.d>sc.junction+11){s.flags[1]=true;if(!a.hidden)s.caution('緊急自動車の通過状況を確認しましょう')}
  }
  if(k==='darkped'){
    const a=s.ped,b=s.otherPed;advance(a,0,1.25);advance(b,0,1.25);
-   if(!e.activated&&p.d>22&&a.d-p.d<36){e.activated=true;e.timer=0}
+   if(!e.activated&&p.d>triggerAt(s,22)&&a.d-p.d<36){e.activated=true;e.timer=0}
    if(e.activated){let t=age();a.x=approach(a.x,t<3.2?-2.9:-4.8,1.0);if(km>35&&a.d-p.d<26&&a.d-p.d>-5)s.hazardFast=true}
    if(p.d>a.d+4){s.flags[0]=true;s.flags[1]=!s.hazardFast}
  }
@@ -388,7 +387,7 @@ function stepExtra(s,dt,input,prevX,prevD){
    if(p.d>s.stopped.d+8)s.flags[1]=true;
  }
  if(k==='collision'){
-   const a=s.cross;if(!e.activated&&p.d>20){e.activated=true;a.active=true;a.v=13.2}
+   const a=s.cross;if(!e.activated&&p.d>triggerAt(s,20)){e.activated=true;a.active=true;a.hidden=false;a.v=13.2}
    if(a.active){advance(a,-a.v,0);if(a.x< -57){a.active=false;a.hidden=true;s.flags[0]=true}}
    const line=sc.junction-8.25;
    if(p.v<=.15&&p.d>=line-7&&p.d<=line-1.6)s.stopHold+=dt;
@@ -397,9 +396,9 @@ function stepExtra(s,dt,input,prevX,prevD){
  }
  if(k==='glare'||k==='darkedge'){
    const a=s.ped,c=s.oncoming;
-   if(!e.activated&&p.d>16){e.activated=true;c.v=9.7}
+   if(!e.activated&&p.d>triggerAt(s,16)){e.activated=true;c.hidden=false;c.v=9.7}
    if(e.activated)advance(c,0,-c.v);
-   if(!a.active&&p.d>29){a.active=true;a.walking=true}
+   if(!a.active&&p.d>triggerAt(s,29)){a.active=true;a.walking=true}
    if(a.active){
       let target=k==='glare'?5.8:e.timer>=3?-5.5:-2.0;
       a.x=approach(a.x,target,k==='glare'?1.65:.85);a.walking=Math.abs(a.x-target)>.02;
@@ -410,7 +409,7 @@ function stepExtra(s,dt,input,prevX,prevD){
    if(p.d>sc.hazard+4)s.flags[1]=true;
  }
  if(k==='alley'){
-   let a=s.cross;if(!e.activated&&p.d>73){e.activated=true;a.active=true;a.v=5.6}
+   let a=s.cross;if(!e.activated&&p.d>triggerAt(s,73)){e.activated=true;a.active=true;a.hidden=false;a.v=5.6}
    if(a.active){advance(a,-a.v,0);if(a.x<-19){a.active=false;a.hidden=true}}
    if(p.v<=.15&&p.d>=sc.stop-7&&p.d<=sc.stop-1.5){s.stopHold+=dt;if(s.stopHold>.22)s.flags[0]=true}
    else if(!s.flags[0])s.stopHold=0;
@@ -458,17 +457,32 @@ function frontWheelMax(v){
  const lowSpeed=clamp((10-v)/6,0,1);
  return former+(38*Math.PI/180-former)*lowSpeed;
 }
+// Geometry of the route connectors. Nominal lane position is kept continuous
+// even when the next road has a different width or direction.
+function routeProfile(i,exit=false){
+ if(i===3&&exit)return {edge:5.75,lane:-2.15,center:0,oneway:false,turn:-1,d:42,x:-24};
+ if(i===12&&exit)return {edge:9.3,lane:-2.8,center:0,oneway:false,turn:1,d:54,x:26};
+ if(isExtra(i)){const a=extraSpec(i);return {edge:a.edge,lane:i===16&&exit?0:a.startX,center:exit?a.center(SCENES[i].goal):0,oneway:i===16,turn:0,d:SCENES[i].goal,x:exit?a.center(SCENES[i].goal):0}}
+ return {edge:i===7?5.2:i===4?3.65:5.6,lane:i===7&&exit?1.35:i===4?-1.65:i===7?-2.7:-2.65,center:0,oneway:i===7,turn:0,d:SCENES[i].goal,x:0}
+}
+function connectorProfile(t,d){
+ let q=clamp((d+t.length)/t.length,0,1),smooth=q*q*(3-2*q);
+ return {center:-t.offset*(1-smooth),edge:t.from.edge+(t.to.edge-t.from.edge)*smooth,lane:t.to.lane,oneway:t.from.oneway||t.to.oneway};
+}
+// Only these immobile objects are deliberate traffic hazards, not display placeholders.
+function deliberateStationary(a){return !!a&&!a.hidden&&(['barrier','van','stopped','queue'].includes(a.type))}
+function triggerAt(s,n){return n+(s.continuous?(s.triggerJitter||0):0)}
 class DriveSim{
  constructor(index,balance=6,continuous=false){
-  this.index=index;this.continuous=continuous;this.scene=SCENES[index];this.p={x:index===7?-2.7:-2.65,d:0,yaw:0,v:0,steer:0};
+  this.index=index;this.continuous=continuous;this.connector=null;this.triggerJitter=0;this.scene=SCENES[index];this.p={x:index===7?-2.7:-2.65,d:0,yaw:0,v:0,steer:0};
   this.points=balance;this.startPoints=balance;this.violations=[];this.notices=[];this.penaltyTimer=0;this.penaltyText='';this.nearGapTime=0;
   this.weather='day';this.brakeLevel=0;this.traction=1;this.hydro=0;this.indicator=0;this.indicatorHold=0;this.t=0;this.status='running';this.reason='';this.kind='';this.flags=this.scene.checks.map(()=>false);this.actors=[];
   this.out=0;this.stopHold=0;this.checkedAt=-99;this.safeChecked=false;this.turn=false;this.leadPhase='drive';this.leadTimer=0;
   this.checkedText='';this.checkTimer=0;this.minGap=999;this.maxSpeed=0;this.lastSteer=0;this.hazardFast=false;
   if(index===0)this.ped=this.actor('ped',-6.4,this.scene.hazard,0,{active:false,end:5.9});
-  if(index===1)this.cross=this.actor('cross',-15,39,0,{active:false,end:15});
+  if(index===1)this.cross=this.actor('cross',-15,39,0,{active:false,hidden:true,end:49});
   if(index===2){this.van=this.actor('van',-4.35,this.scene.van,0);this.ped=this.actor('ped',-6.15,this.scene.hazard,0,{active:false,end:4.9})}
-  if(index===3)this.bike=this.actor('bike',-4.55,-7,0,{active:false});
+  if(index===3)this.bike=this.actor('bike',-4.55,-7,0,{active:false,hidden:true});
   if(index===4)this.ped=this.actor('child',-6.4,this.scene.hazard,0,{active:false,end:6.1});
   if(index===5)this.ped=this.actor('ped',6.1,this.scene.hazard,0,{active:false,end:-6.1});
   if(index===6)this.lead=this.actor('lead',-2.65,34,12,{brake:false});
@@ -478,8 +492,8 @@ class DriveSim{
   }
   if(index===9){this.signalElapsed=null;this.signal='red';this.signalCycle=-1;this.signalPassed=false;this.yellowCanStop=false;this.cross=this.actor('cross',-17,this.scene.junction,0,{active:false,end:17,hidden:true})}
   if(isExtra(index))setupExtra(this);
-  if(index===4&&!continuous)this.p.x=-1.65;
-  if(index===7){this.rear=this.actor('rear',1.35,-22,0,{active:false});this.barrier=this.actor('barrier',-2.7,this.scene.barrier,0)}
+  if(index===4)this.p.x=-1.65;
+  if(index===7){this.rear=this.actor('rear',1.35,-22,0,{active:false,hidden:true});this.barrier=this.actor('barrier',-2.7,this.scene.barrier,0)}
  }
  actor(type,x,d,v,extras={}){let a={type,x,d,v,...extras};this.actors.push(a);return a}
  fail(reason,kind='事故'){if(this.status!=='running')return;this.status='miss';this.reason=reason;this.kind=kind;this.p.v=0}
@@ -532,10 +546,16 @@ class DriveSim{
   // Automatic turn-signal animation only; not a legal signalling or scoring check.
   if(p.v>.6&&Math.abs(steer)>.14){this.indicator=Math.sign(steer);this.indicatorHold=1.35}
   else{this.indicatorHold=Math.max(0,this.indicatorHold-dt);if(!this.indicatorHold)this.indicator=0}
+  if(this.continuous&&this.connector&&p.d<0){
+   const c=connectorProfile(this.connector,p.d);
+   if(Math.abs(p.x-c.center)>c.edge-.25){this.out+=dt;if(this.out>.14)this.fail('道路端の構造物に接触しました。','事故')}else this.out=0;
+   return;
+  }
+  if(this.continuous&&this.connector&&prevD<0&&p.d>=0)this.out=0;
   if(isExtra(i)){stepExtra(this,dt,input,prevX,prevD);return}
   if([0,2,4,5,8].includes(i)){
    const ped=this.ped;
-   if(!ped.active&&p.d>=sc.trigger){ped.active=true;ped.start=this.t}
+   if(!ped.active&&p.d>=triggerAt(this,sc.trigger)){ped.active=true;ped.start=this.t}
    if(ped.active){
     const dir=i===5||i===8?-1:1,speed=i===8?3.6:i===4?2.45:i===2?2:1.65;
     ped.x+=dir*speed*dt;ped.x=dir>0?Math.min(ped.end,ped.x):Math.max(ped.end,ped.x);
@@ -559,7 +579,7 @@ class DriveSim{
    for(const a of this.actors)if(a.type==='queue'&&Math.abs(p.x-a.x)<1.83&&Math.abs(p.d-a.d)<4.1){this.fail('渋滞中の対向車と接触しました。','事故');return}
   }
   if(i===1){
-   const c=this.cross;if(!c.active&&p.d>17){c.active=true;c.v=6.6}if(c.active)c.x=Math.min(c.end,c.x+c.v*dt);
+   const c=this.cross;if(!c.active&&!c.finished&&p.d>triggerAt(this,17)){c.active=true;c.hidden=false;c.v=6.6}if(c.active){c.x+=c.v*dt;if(c.x>=c.end){c.active=false;c.hidden=true;c.finished=true}}
    if(p.v<=.15&&p.d>=23.5&&p.d<=30.0){this.stopHold+=dt;if(this.stopHold>=.22)this.flags[0]=true}else if(!this.flags[0])this.stopHold=0;
    if(p.d+2>=32&&!this.flags[0])this.deduct('stop','指定場所一時不停止',2);
    if(p.d+2>=32&&!(this.flags[1]&&this.flags[2]))this.caution('発進前の左右確認が不十分');
@@ -594,7 +614,7 @@ class DriveSim{
    }if(p.d>v.d+9)this.flags[1]=true;
   }
   if(i===3){
-   const b=this.bike;if(!b.active&&p.d>=15){b.active=true;b.d=p.d-10;b.v=6.9}if(b.active)b.d+=b.v*dt;
+   const b=this.bike;if(!b.active&&p.d>=triggerAt(this,15)){b.active=true;b.hidden=false;b.d=p.d-10;b.v=6.9}if(b.active)b.d+=b.v*dt;
    if(b.active&&Math.abs(p.x-b.x)<1.15&&Math.abs(p.d-b.d)<2.4){this.fail('自転車と接触しました。','事故');return}
    if(!this.turn&&p.x<-4.05&&p.d>=34.5&&p.d<=48.5&&p.yaw<-.2){
     if(!this.safeChecked)this.caution('左折前の左後方確認が不十分');
@@ -620,7 +640,7 @@ class DriveSim{
    if(this.leadPhase==='resume'&&p.d>75)this.flags[1]=true;
   }
   if(i===7){
-   const r=this.rear;if(!r.active){r.d=p.d-22;if(p.d>=17){r.active=true;r.v=19.5}}if(r.active)r.d+=r.v*dt;
+   const r=this.rear;if(!r.active){r.d=p.d-22;if(p.d>=triggerAt(this,17)){r.active=true;r.hidden=false;r.v=19.5}}if(r.active)r.d+=r.v*dt;
    const gap=r.d-p.d;
    if(Math.abs(p.x-r.x)<1.8&&Math.abs(gap)<4.1){this.fail('車線変更時に後続車と接触しました。','事故');return}
    if(prevX<=-1&&p.x>-1){if(!this.safeChecked)this.caution('車線変更前の右後方確認が不十分');if(r.active&&gap<7&&gap>-18)this.deduct('lane','進路変更禁止違反（後続車の進行妨害）',1);else this.flags[1]=true}
@@ -629,7 +649,7 @@ class DriveSim{
   }
   // Real steering is free; the left-side road permits a manually negotiated 90° turn.
   if(this.status!=='running')return;
-  const sideRoad=i===3&&p.d>=36.3&&p.d<=47.7&&p.x>=-64;
+  const sideRoad=i===3&&p.d>=36.3&&p.d<=47.7&&p.x>=-(this.continuous?24.9:64);
   const pavementEdge=i===7?5.2:i===4?3.65:5.6;
   if(!sideRoad&&i!==7&&p.x>.25)this.deduct('wrongside','通行区分違反',2);
   // Road edges have physical curbs in the scene. Contact beyond the edge is a collision.
@@ -707,10 +727,10 @@ function extraSignal(x,d,headX){
  for(let i=0;i<3;i++){let cx=headX+(i-1)*.55,z=-d+.15,col=i===0?'#53e9bf':'#1d2b30';for(let j=0;j<16;j++){let a=j*Math.PI/8,b=(j+1)*Math.PI/8;G.tri([cx,4.84,z],[cx+.255*Math.cos(a),4.84+.255*Math.sin(a),z],[cx+.255*Math.cos(b),4.84+.255*Math.sin(b),z],col,1,true,i===0)}}
 }
 function extraCrosswalk(d,width){for(let x=-width+.45;x<width-.4;x+=.95)G.rect(x,-d,.46,3.1,'#e8e8db',.052)}
-function drawExtraScene(index){
+function drawExtraScene(index,routeStart,routeEnd,route=false){
  const sc=SCENES[index],sp=extraSpec(index),k=sc.kind,edge=sp.edge,ctr=sp.center,highway=k==='hydro',alley=k==='alley',rural=k==='collision',multi=k==='right',shop=k==='shop';
- const start=-45,end=multi?125:sc.goal+48,mid=(start+end)/2,j=sp.junction,half=sp.crossHalf;
- G.setSeed(7432+index*518);
+ const start=routeStart??-45,end=routeEnd??(multi?125:sc.goal+48),mid=(start+end)/2,j=sp.junction,half=sp.crossHalf;
+ G.setSeed(7432+index*518+(route?routeVariant*15431:0));
  G.rect(0,-mid,highway?145:185,end-start+10,highway?'#84988a':rural?'#91a885':'#9da79b',0);
  if(alley){ribbon(ctr,start,end,-edge,edge,roadCol,.025);ribbon(ctr,start,end,-edge-.55,-edge,'#a6aaa1',.04);ribbon(ctr,start,end,edge,edge+.55,'#a6aaa1',.04);
    for(let d=start;d<end;d+=3.4){if(Math.abs(d-j)<half+2)continue;G.rect(ctr(d)-edge+.18,-d,.09,1.8,'#e2e2d7',.044);G.rect(ctr(d)+edge-.18,-d,.09,1.8,'#e2e2d7',.044)}
@@ -731,11 +751,12 @@ function drawExtraScene(index){
  }
  if(j!==null&&k!=='shop'){
    let cx=ctr(j),crossReach=multi?62:rural?65:alley?24:48;
-   G.rect(cx,-j,2*crossReach,2*half,roadCol,.051);
+   const left=cx-crossReach,right=route&&multi?26:cx+crossReach;
+   G.rect((left+right)/2,-j,right-left,2*half,roadCol,.051);
    for(let side of [-1,1])for(let d of [j-half-1,j+half+1]){
-      let l=cx+side*(edge+crossReach)/2;G.box(l,.02,-d,crossReach-edge,.13,1.6,walkCol)
+      let reach=side<0?cx-left:right-cx,l=cx+side*(edge+reach)/2;G.box(l,.02,-d,reach-edge,.13,1.6,walkCol)
    }
-   for(let x=cx-crossReach+3;x<cx+crossReach-2;x+=7){if(Math.abs(x-cx)<edge+1)continue;G.rect(x,-j,3.5,.12,'#e3e2d6',.06);if(multi)for(let a of [-6.2,-3.1,3.1,6.2])G.rect(x,-j+a,3.7,.10,'#dfdfd5',.06)}
+   for(let x=left+3;x<right-2;x+=7){if(Math.abs(x-cx)<edge+1)continue;G.rect(x,-j,3.5,.12,'#e3e2d6',.06);if(multi)for(let a of [-6.2,-3.1,3.1,6.2])G.rect(x,-j+a,3.7,.10,'#dfdfd5',.06)}
    if(multi||k==='emergency'){
      let a=j-half-3,b=j+half+3;
      G.rect(-edge/2,-(a-2),edge-.45,.35,'#f0f0e7',.061);
@@ -783,6 +804,11 @@ function drawExtraScene(index){
  }
  if(rural){G.rect(-2.75,-(j-half-2.5),4.8,.24,'#eaeade',.062);G.signPole(-edge-1,-(j-half-3),'stop',1.3,1.3);G.groundSign(-2.65,j-half-6.3,1.7,3.25,'roadstop');}
  if(k==='cycle')for(let d=8;d<end;d+=17)G.rect(-4.85,-d,.65,1.2,'#77969a',.041);
+ if(route){
+  if(multi){routeArrow(11,56.8,Math.PI/2);routeArrow(21,56.8,Math.PI/2)}
+  else if(highway){for(let d of [25,68,155,200,300])routeArrow(-3.45,d);routeArrow(-2.3,328,Math.PI/4);for(let d of [390,450,490])routeArrow(0,d)}
+  else for(let d=10;d<sc.goal-5;d+=22){if(j!==null&&Math.abs(d-j)<half+3)continue;if(sc.hazard&&Math.abs(d-sc.hazard)<5)continue;routeArrow(ctr(d)+sp.startX,d)}
+ }
 }
 function drawExtraVehicle(a){
  const originalType=a.type,local={...a,x:0,d:0,type:originalType==='emergency'?'van':originalType==='queue'||originalType==='cross'?'lead':originalType};
@@ -810,7 +836,16 @@ function drawExtraVehicle(a){
 const $=id=>document.getElementById(id), game=$('game'), overlay=$('overlay'),panel=$('panel'), rear=$('rear'),rc=rear.getContext('2d');
 let sim=new DriveSim(0),sceneIndex=0,mode='intro',results=[],attempts=[],weatherMode="day",keys=new Set(),holds={gas:false,brake:false,lookLeft:false,lookRight:false},wheelPointer=null,wheelAngle=0,wheelContact=null,wheelTouchId=null,wheelOwnerType=null,lookYaw=0,lookSide=0,lookHold=0,nextCheck=.45,entryPoints=6,attemptLog=[],last=performance.now(),lastRender=0,steerDisplay=0,toastTimer=0,toastText='',totalMiss=0,accidents=0;
 // Connected route: local scene coordinates are transformed into one world.
-const ROUTES=[{name:'都心ルート',order:[0,1,2,8,6,4,9,5,3,7]},{name:'駅前ルート',order:[2,9,3,0,6,8,1,4,5,7]},{name:'住宅街ルート',order:[9,4,8,3,2,1,5,6,0,7]}];
+const ROUTES=[{name:'ランダムルート A'},{name:'ランダムルート B'},{name:'ランダムルート C'}];
+function shuffle(items){let a=items.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function randomCourse(weather){
+ const common=shuffle([10,11,12,13,17]),old=shuffle([0,1,2,3,4,5,6,7,8,9]);
+ const added=weather==='night'?shuffle([...common.slice(0,3),...shuffle([14,15,18,19,20]).slice(0,3)]):weather==='rain'?shuffle([...common,16]):common;
+ const order=[];
+ // Start with an added scenario and mix old and new without repetitions.
+ for(let k=0;k<10;k++){if(added.length&&(k===0||!old.length||k%2===0||10-k===added.length))order.push(added.shift());else order.push(old.shift())}
+ return order;
+}
 let routeVariant=-1;const pressOwners=new Map();const WHEEL_LIMIT=135;
 let courseMode='scenes',courseOrder=SCENES.map((_,i)=>i),courseStep=0,routeParts=[],previousSim=null,previousPart=null,previewSims=new Map(),checkpointPose=null;
 const WEATHER={
@@ -838,14 +873,40 @@ function upcomingSpeedCap(){
  let cap=sim.scene.limit/3.6;if(courseMode!=='long')return cap;
  const next=courseOrder[courseStep+1];if(next===undefined||SCENES[next].limit>=sim.scene.limit)return cap;
  const nextCap=SCENES[next].limit/3.6;
- const rem=sceneIndex===3?Math.max(0,24+sim.p.x):Math.max(0,sim.scene.goal-sim.p.d);
+ const rem=sceneIndex===3?(sim.turn?Math.max(0,24+sim.p.x):Math.max(0,42-sim.p.d)+24):sceneIndex===12?(sim.turn?Math.max(0,26-sim.p.x):Math.max(0,54-sim.p.d)+26):Math.max(0,sim.scene.goal-sim.p.d);
  // Ease down before the next limit instead of snapping at the boundary.
  return Math.min(cap,Math.sqrt(nextCap*nextCap+2*4.5*rem));
 }
 const sectionNumber=()=>courseMode==='single'?'個別 '+String(sceneIndex+1).padStart(2,'0'):String(courseStep+1).padStart(2,'0')+' / '+String(courseOrder.length).padStart(2,'0');
 function worldPoint(part,x,d){const c=Math.cos(part.yaw),n=Math.sin(part.yaw);return {x:part.x+c*x+n*d,z:part.z+n*x-c*d}}
 function localPoint(part,x,z){const c=Math.cos(part.yaw),n=Math.sin(part.yaw),dx=x-part.x,dz=z-part.z;return {x:c*dx+n*dz,d:n*dx-c*dz}}
-function makeRoute(){let x=0,z=0,yaw=0;return courseOrder.map((index,k)=>{let part={index,x,z,yaw,start:k===0?-55:0,end:index===3?67:SCENES[index].goal+(k===courseOrder.length-1?55:0)};let dest=index===3?worldPoint(part,-24,42):worldPoint(part,0,SCENES[index].goal);x=dest.x;z=dest.z;if(index===3)yaw-=Math.PI/2;return part})}
+function makeRoute(){
+ let x=0,z=0,yaw=0,connector=null;
+ return courseOrder.map((index,k)=>{
+  const exit=routeProfile(index,true),part={index,x,z,yaw,start:k===0?-55:0,end:index===3?67:index===12?81:SCENES[index].goal+(k===courseOrder.length-1?55:0),connector,triggerJitter:-Math.random()*4};
+  if(k<courseOrder.length-1){
+   const dest=worldPoint(part,exit.x,exit.d),to=routeProfile(courseOrder[k+1]),length=42,offset=exit.lane-to.lane;
+   yaw+=exit.turn*Math.PI/2;
+   const origin=worldPoint({x:dest.x,z:dest.z,yaw},offset,length);
+   x=origin.x;z=origin.z;connector={length,offset,from:exit,to};
+  }
+  return part;
+ });
+}
+function drawConnector(t){
+ if(!t)return;
+ const strip=(d,e,l,r,col,y)=>{const a=connectorProfile(t,d),b=connectorProfile(t,e);G.quad([a.center+l(a),y,-d],[a.center+r(a),y,-d],[b.center+r(b),y,-e],[b.center+l(b),y,-e],col)};
+ G.rect(0,t.length/2,185,t.length+2,'#98a697',0);
+ for(let d=-t.length;d<0;d+=2){
+  const e=Math.min(0,d+2);
+  strip(d,e,a=>-a.edge,a=>a.edge,roadCol,.025);
+  strip(d,e,a=>-a.edge-1.6,a=>-a.edge,walkCol,.035);
+  strip(d,e,a=>a.edge,a=>a.edge+1.6,walkCol,.035);
+  for(let side of [-1,1])strip(d,e,a=>side*(a.edge-.18)-.05,a=>side*(a.edge-.18)+.05,'#e0e0d5',.045);
+  if(!t.from.oneway&&!t.to.oneway&&Math.floor((d+t.length)/2)%3!==2)strip(d,e,a=>-.055,a=>.055,'#e3e0cc',.045);
+ }
+ for(let d=-t.length+8;d<-4;d+=14)routeArrow(t.to.lane,d);
+}
 const roadCol='#626b70', walkCol='#b1b6ad';
 function building(x,d,w,len,h,shop=false){const z=-d,wall=G.choose(['#c3c6bc','#d5c7af','#bfc9c7','#c2b5a4','#d5d1c5','#b2b7b9']),trim=G.choose(['#667676','#7e7c70','#7b8a88']);G.rect(x+.4,z+.3,w+.75,len+.8,'#83938a',.035);G.box(x,.1,z,w,h,len,wall);G.box(x,h+.08,z,w+.25,.19,len+.25,trim);for(let side of [-1,1]){let fx=x+side*(w/2+.055);for(let k=0;k<Math.max(2,Math.floor(len/2.5));k++){let n=Math.max(2,Math.floor(len/2.5)),off=(k-(n-1)/2)*len/n;for(let y=2.9;y<h-.7;y+=2.8){G.box(fx,y,z+off,.1,1.4,1.45,'#64818a');G.box(fx+side*.07,y+.1,z+off,.07,1.2,1.2,'#88a6a6');G.box(fx+side*.13,y+.1,z+off,.04,1.2,.06,'#b9c8c1')}}}for(let off of [-w*.28,w*.15])for(let y=2.9;y<h-.7;y+=2.8){G.box(x+off,y,z+len/2+.04,1.25,1.4,.1,'#78939b');G.box(x+off,y+.1,z+len/2+.11,.055,1.2,.04,'#c8d3c7')}
 if(shop){let side=x<0?1:-1,fx=x+side*w/2;G.box(fx+side*.11,.15,z,.16,2.35,len-.45,'#4c6669');for(let k=0;k<4;k++)G.box(fx+side*.22,.25,z+(k-1.5)*(len-.5)/4,.08,1.95,(len-.7)/4-.12,'#a2b5ad');G.box(fx+side*.25,2.48,z,.48,.54,len+.15,'#5b8376');G.sign(fx+side*.5,2.5,z,2.8,.49,'market',side===1?-Math.PI/2:Math.PI/2)}else{let side=x<0?1:-1,fx=x+side*(w/2+.09);G.box(fx,.15,z,.15,2.1,1.25,'#738379');if(h<7){let x0=x-w/2-.3,x1=x+w/2+.3,z0=z-len/2-.3,z1=z+len/2+.3,top=h+1.35;G.quad([x0,h,z0],[x1,h,z0],[x1,top,z],[x0,top,z],'#5b6567');G.quad([x0,top,z],[x1,top,z],[x1,h,z1],[x0,h,z1],'#536265');G.tri([x0,h,z0],[x0,h,z1],[x0,top,z],wall,.8);G.tri([x1,h,z1],[x1,h,z0],[x1,top,z],wall,.85)}}}
@@ -899,13 +960,13 @@ function drawScenePart(index,start=-55,end=183,route=false){
  if(route){
   if(index===3){for(let d of [9,22])routeArrow(-2.65,d);routeArrow(-2.75,34,-Math.PI/2);routeArrow(-10,39.4,-Math.PI/2);routeArrow(-20,39.4,-Math.PI/2)}
   else if(index===7){for(let d of [9,25,44])routeArrow(-2.7,d);routeArrow(-2.7,65,Math.PI/4);routeArrow(-.9,78,Math.PI/4);for(let d of [93,123,134])routeArrow(1.35,d)}
-  else for(let d=10;d<SCENES[index].goal-5;d+=22)if((intersection===null||Math.abs(d-intersection)>7)&&(!SCENES[index].hazard||Math.abs(d-SCENES[index].hazard)>5))routeArrow(-2.65,d)
+  else for(let d=10;d<SCENES[index].goal-5;d+=22)if((intersection===null||Math.abs(d-intersection)>7)&&(!SCENES[index].hazard||Math.abs(d-SCENES[index].hazard)>5))routeArrow(index===4?-1.65:-2.65,d)
  }
 }
 function buildScene(index){
  G.beginStatic(34211+index*719);
  if(courseMode==='long'){
-  for(let k=Math.max(0,courseStep-1);k<=Math.min(routeParts.length-1,courseStep+2);k++){const part=routeParts[k];G.setTransform(part);drawScenePart(part.index,part.start,part.end,true)}
+  for(let k=Math.max(0,courseStep-1);k<=Math.min(routeParts.length-1,courseStep+2);k++){const part=routeParts[k];G.setTransform(part);drawConnector(part.connector);if(isExtra(part.index))drawExtraScene(part.index,part.start,part.end,true);else drawScenePart(part.index,part.start,part.end,true)}
   G.setTransform(null)
  }else if(isExtra(index))drawExtraScene(index);else drawScenePart(index);
  G.endStatic()
@@ -917,7 +978,7 @@ G.rect(x,z,cross?l+.3:w+.25,cross?w+.3:l+.4,'#444e50',.035);B(0,.24,0,w,.70,l,c)
 for(let s of [-1,1]){for(let q of [-1,1])B(s*w*.46,.13,q*l*.30,.26,.50,.60,'#343d42');B(s*w*.33,.53,l/2+.025,.36,.20,.09,a.brake?'#ff4f41':'#bc4b48');B(s*w*.33,.53,-l/2-.025,.36,.20,.09,'#f7edcb')}B(0,.36,l/2+.04,.46,.19,.045,'#ecebde');if(a.brake)B(0,1.34,l*.24,.46,.08,.07,'#ff4b44');}
 function person(a){let x=a.x,z=-a.d,child=a.type==='child',h=child?1.16:1.66,walking=a.walking!==false,swing=walking?Math.sin(sim.t*8)*.14:0,shirt=a.shirt||(child?'#e0b14d':activeWeather()==='night'?'#bcb9ad':'#b56b58');G.rect(x,z,.48,.6,'#515c5c',.05);G.cyl(x,h*.70,z,.135*(child?.85:1),h*.18,'#d3a789',8,.13*(child?.85:1));G.cyl(x,h*.85,z,.14*(child?.85:1),.10,child?'#e1ba55':'#584e46',8,.10);G.box(x,h*.37,z,.31*(child?.85:1),h*.36,.23,shirt);for(let s of [-1,1]){G.line([x+s*.085,h*.42,z],[x+s*.10,.11,z+s*swing],.10,'#475c6a');G.box(x+s*.105,.045,z+s*swing,.13,.11,.23,'#303e48');G.line([x+s*.18,h*.68,z],[x+s*.24,h*.42,z-s*swing],.078,shirt)}if(child)G.box(x,.48,z+.13,.29,.36,.15,'#9d453d')}
 function bicycle(a){let x=a.x,z=-a.d;let center=[x,.65,z];for(let q of [-.61,.61]){let zz=z+q;for(let k=0;k<12;k++){let b=k*Math.PI/6,c=(k+1)*Math.PI/6;G.line([x,.39+.34*Math.cos(b),zz+.34*Math.sin(b)],[x,.39+.34*Math.cos(c),zz+.34*Math.sin(c)],.045,'#293a42')}}let nodes=[[x,.4,z+.61],[x,.42,z-.03],[x,.96,z+.12],[x,1.0,z-.47],[x,.4,z-.61]];for(let [a,b] of [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4]])G.line(nodes[a],nodes[b],.055,'#b95e45');G.line([x-.28,1.14,z-.51],[x+.28,1.14,z-.51],.055,'#37474d');G.box(x,.9,z+.12,.2,.07,.28,'#35454b');G.box(x,1.04,z+.02,.31,.40,.32,'#6f8e70');G.cyl(x,1.46,z-.07,.14,.25,'#d2aa89',8);G.cyl(x,1.66,z-.07,.15,.09,'#d2c6a1',8,.11);for(let s of [-1,1]){G.line([x+s*.15,1.35,z],[x+s*.23,1.12,z-.48],.09,'#6f8e70');G.line([x+s*.11,1.03,z+.13],[x+s*.15,.49,z-.08],.1,'#495964')}}
-function drawActorList(actors){for(let a of actors){if(a.hidden)continue;if(a.type==='ped'||a.type==='child'){person(a)}else if(Number.isFinite(a.yaw)){drawExtraVehicle(a)}else if(a.type==='bike'){bicycle(a)}else if(a.type==='barrier'){for(let x of [-4.3,-2.7,-1.05])cone(x,a.d);G.box(-2.7,.55,-a.d,3.1,.45,.16,'#d68e42');for(let x of [-3.8,-2.9,-2,-1.3])G.box(x,.57,-a.d+.11,.35,.4,.06,'#eae9d8')}else carModel(a)}}
+function drawActorList(actors,stationaryOnly=false){for(let a of actors){if(a.hidden||(stationaryOnly&&!deliberateStationary(a)))continue;if(a.type==='ped'||a.type==='child'){person(a)}else if(Number.isFinite(a.yaw)){drawExtraVehicle(a)}else if(a.type==='cross'){drawExtraVehicle({...a,yaw:Math.PI/2})}else if(a.type==='bike'){bicycle(a)}else if(a.type==='barrier'){for(let x of [-4.3,-2.7,-1.05])cone(x,a.d);G.box(-2.7,.55,-a.d,3.1,.45,.16,'#d68e42');for(let x of [-3.8,-2.9,-2,-1.3])G.box(x,.57,-a.d+.11,.35,.4,.06,'#eae9d8')}else carModel(a)}}
 function drawSignal(s){
  if(s.index!==9)return;
  for(const [x,d,facing] of [[-2.65,57,1],[2.65,43,-1]]){
@@ -931,18 +992,18 @@ function drawSignal(s){
 function drawActors(){
  G.beginDynamic();
  if(courseMode==='long'){
-  if(previousSim&&previousPart){G.setTransform(previousPart);drawActorList(previousSim.actors);drawSignal(previousSim)}
-  for(let k=courseStep+1;k<=Math.min(routeParts.length-1,courseStep+2);k++){if(!previewSims.has(k))previewSims.set(k,new DriveSim(routeParts[k].index,6,true));G.setTransform(routeParts[k]);drawActorList(previewSims.get(k).actors);drawSignal(previewSims.get(k))}
+  if(previousSim&&previousPart){G.setTransform(previousPart);drawActorList(previousSim.actors,true);drawSignal(previousSim)}
+  for(let k=courseStep+1;k<=Math.min(routeParts.length-1,courseStep+2);k++){if(!previewSims.has(k))previewSims.set(k,new DriveSim(routeParts[k].index,6,true));G.setTransform(routeParts[k]);drawActorList(previewSims.get(k).actors,true);drawSignal(previewSims.get(k))}
   G.setTransform(routeParts[courseStep])
- }drawActorList(sim.actors);drawSignal(sim);G.setTransform(null)
+ }drawActorList(sim.actors,courseMode==='long'&&sim.p.d<0);drawSignal(sim);G.setTransform(null)
 }
 function drawMirror(){let w=rear.width,h=rear.height,wMode=WEATHER[activeWeather()],sky=wMode.mirrorSky,ground=wMode.mirrorGround;rc.fillStyle=sky;rc.fillRect(0,0,w,h);rc.fillStyle=ground;rc.beginPath();rc.moveTo(w*.46,h*.32);rc.lineTo(w*.54,h*.32);rc.lineTo(w,h);rc.lineTo(0,h);rc.closePath();rc.fill();rc.fillStyle=wMode.mirrorVerge;rc.beginPath();rc.moveTo(0,h*.32);rc.lineTo(w*.46,h*.32);rc.lineTo(0,h);rc.fill();rc.beginPath();rc.moveTo(w,h*.32);rc.lineTo(w*.54,h*.32);rc.lineTo(w,h);rc.fill();rc.strokeStyle='#e1e0d5';rc.lineWidth=1.6;rc.beginPath();rc.moveTo(w/2,h*.34);rc.lineTo(w/2,h);rc.stroke();
- for(let a of sim.actors){let rel=sim.p.d-a.d;if(rel<-.5||rel>60||!['rear','bike','motorbike','lead','van','oncoming','emergency','turncar','stopped'].includes(a.type)||a.hidden)continue;let scale=clamp(9/(rel+4),.13,1.5),px=w/2+(a.x-sim.p.x)*28*scale,py=h*.33+45*scale;if(a.type==='bike'||a.type==='motorbike'){rc.strokeStyle='#262e33';rc.lineWidth=3*scale;rc.beginPath();rc.arc(px,py,8*scale,0,Math.PI*2);rc.stroke();rc.fillStyle='#809f79';rc.fillRect(px-5*scale,py-20*scale,10*scale,15*scale);rc.fillStyle='#dfc8a0';rc.beginPath();rc.arc(px,py-24*scale,5*scale,0,Math.PI*2);rc.fill()}else{rc.fillStyle=a.type==='rear'?'#b56f57':'#80a0a2';rc.fillRect(px-17*scale,py-14*scale,34*scale,18*scale);rc.fillStyle='#7796a4';rc.fillRect(px-12*scale,py-22*scale,24*scale,10*scale);rc.fillStyle='#fff5c9';rc.fillRect(px-15*scale,py-8*scale,5*scale,4*scale);rc.fillRect(px+10*scale,py-8*scale,5*scale,4*scale)}}
+ for(let a of sim.actors){if(courseMode==='long'&&sim.p.d<0&&!deliberateStationary(a))continue;let rel=sim.p.d-a.d;if(rel<-.5||rel>60||!['rear','bike','motorbike','lead','van','oncoming','emergency','turncar','stopped'].includes(a.type)||a.hidden)continue;let scale=clamp(9/(rel+4),.13,1.5),px=w/2+(a.x-sim.p.x)*28*scale,py=h*.33+45*scale;if(a.type==='bike'||a.type==='motorbike'){rc.strokeStyle='#262e33';rc.lineWidth=3*scale;rc.beginPath();rc.arc(px,py,8*scale,0,Math.PI*2);rc.stroke();rc.fillStyle='#809f79';rc.fillRect(px-5*scale,py-20*scale,10*scale,15*scale);rc.fillStyle='#dfc8a0';rc.beginPath();rc.arc(px,py-24*scale,5*scale,0,Math.PI*2);rc.fill()}else{rc.fillStyle=a.type==='rear'?'#b56f57':'#80a0a2';rc.fillRect(px-17*scale,py-14*scale,34*scale,18*scale);rc.fillStyle='#7796a4';rc.fillRect(px-12*scale,py-22*scale,24*scale,10*scale);rc.fillStyle='#fff5c9';rc.fillRect(px-15*scale,py-8*scale,5*scale,4*scale);rc.fillRect(px+10*scale,py-8*scale,5*scale,4*scale)}}
 }
 function projectActor(a,h=1){let p=sim.p,dx=a.x-p.x,dd=a.d-p.d,yaw=p.yaw+lookYaw,co=Math.cos(yaw),si=Math.sin(yaw),front=dx*si+dd*co,side=dx*co-dd*si;let canvas=$('world'),w=canvas.clientWidth||800,ht=canvas.clientHeight||450,scale=ht*.5/Math.tan((w/ht<1?1.2:1.0)/2);if(front<1)return null;return{x:50+side/front*scale/w*100,y:50+(1.65-h)/front*scale/ht*100-3,front}}
 function renderLightEffects(){
  const el=$('headlightGlow'),k=sim.scene.kind;let effects=[];
- if(activeWeather()==='night'&&isExtra(sceneIndex)){
+ if(activeWeather()==='night'&&isExtra(sceneIndex)&&(courseMode!=='long'||sim.p.d>=0)){
    for(let a of sim.actors){
      if(a.hidden||!['oncoming','emergency','turncar','queue'].includes(a.type))continue;
      const pt=projectActor(a,a.type==='emergency'?2.25:.63);if(!pt||pt.x< -12||pt.x>112||pt.front>75)continue;
@@ -967,7 +1028,7 @@ function updateHUD(){
  $('wheel').style.transform='rotate('+wheelAngle+'deg)';$('wheelpad').setAttribute('aria-valuenow',String(Math.round(wheelAngle)));
  let rows=$('checklist').children;for(let i=0;i<rows.length;i++){rows[i].classList.toggle('done',sim.flags[i]);rows[i].querySelector('i').textContent=sim.flags[i]?'✓':'○'}
  let msg=sim.checkTimer>0?sim.checkedText:'';
- if(!msg&&sim.status==='running'){
+ if(courseMode!=='long'&&!msg&&sim.status==='running'){
   if(sceneIndex===1&&p.d>=18&&!sim.flags[0]&&p.d<30)msg='停止線の手前で完全停止';
   else if(sceneIndex===1&&sim.flags[0]&&(!sim.flags[1]||!sim.flags[2])&&p.d<31)msg='左・右確認をそれぞれ長押し';
   else if(sceneIndex===3&&sim.bike.active&&sim.bike.d-p.d>9&&!sim.flags[0])msg='自転車が先行しました。左後方確認。';
@@ -977,8 +1038,8 @@ function updateHUD(){
   else if(sceneIndex===7&&sim.rear.active&&sim.rear.d-p.d>10&&!sim.flags[0])msg='後続車が通過。右後方を確認。';
  }
  const nav=$('routeGuide');if(courseMode==='long'){
-  let next=routeParts[courseStep+1],rem=sceneIndex===3?(sim.turn?Math.max(0,24+sim.p.x):Math.max(0,42-p.d)):Math.max(0,sim.scene.goal-p.d);
-  let routeMsg=sceneIndex===3?(sim.turn?'左折後は道なりに進む':'← 次の交差点を左折'):sceneIndex===7?(p.d<58?'↑ 直進・左車線':p.d<110?'↗ 安全確認して右車線へ':'↑ ゴールへ'):next?.index===4&&rem<55?'↑ まもなく30 km/hの生活道路':next?.index===3&&rem<45?'↑ 直進後、左折':'↑ 道なりに直進';
+  let next=routeParts[courseStep+1],rem=sceneIndex===3?(sim.turn?Math.max(0,24+sim.p.x):Math.max(0,42-p.d)):sceneIndex===12?(sim.turn?Math.max(0,26-p.x):Math.max(0,54-p.d)):Math.max(0,sim.scene.goal-p.d);
+  let routeMsg=sceneIndex===3?(sim.turn?'左折後は道なりに進む':'← 次の交差点を左折'):sceneIndex===12?(sim.turn?'右折後は道なりに進む':'→ 次の交差点を右折'):sceneIndex===7?(p.d<58?'↑ 直進・左車線':p.d<110?'↗ 安全確認して右車線へ':'↑ 道なりに進む'):sceneIndex===16&&p.d>284&&p.d<375?'↗ 安全確認して右車線へ':next&&SCENES[next.index].limit<sim.scene.limit&&rem<55?'↑ まもなく '+SCENES[next.index].limit+' km/h 区間':'↑ 道なりに直進';
   nav.textContent=routeMsg+'　'+Math.ceil(rem)+' m';nav.title=ROUTES[routeVariant].name;nav.classList.add('visible')
  }else nav.classList.remove('visible');
  $('callout').textContent=msg;$('callout').classList.toggle('visible',!!msg);
@@ -987,7 +1048,7 @@ function updateHUD(){
  $('viewIndicator').textContent=lookSide?(lookSide<0?'◀ 左':'右 ▶')+([1,12,14,17,20].includes(sceneIndex)?'側を確認中':'後方を確認中'):'';
  $('viewIndicator').classList.toggle('visible',!!lookSide);
 }
-function updateStage(){let sc=sim.scene;$('stageNum').textContent=sectionNumber()+(courseMode==='long'?' ・ '+ROUTES[routeVariant].name:'');$('stageNum').title=courseMode==='long'?ROUTES[routeVariant].name:'';$('stageName').textContent=sc.name;$('advice').textContent=sc.tip;$('progress').innerHTML=courseOrder.map((_,i)=>'<i class="'+(i<courseStep?'done':i===courseStep?'active':'')+'"></i>').join('');$('checklist').innerHTML=sc.checks.map(s=>'<div class="checkrow"><i>○</i><span>'+s+'</span></div>').join('');applyWeather();updateHUD()}
+function updateStage(){let sc=sim.scene;$('stageNum').textContent=sectionNumber()+(courseMode==='long'?' ・ '+ROUTES[routeVariant].name:'');$('stageNum').title=courseMode==='long'?ROUTES[routeVariant].name:'';$('stageName').textContent=courseMode==='long'?'走行中':sc.name;$('advice').textContent=courseMode==='long'?'標識・信号・周囲の動きに注意':sc.tip;$('progress').innerHTML=courseOrder.map((_,i)=>'<i class="'+(i<courseStep?'done':i===courseStep?'active':'')+'"></i>').join('');$('checklist').innerHTML=courseMode==='long'?'':sc.checks.map(s=>'<div class="checkrow"><i>○</i><span>'+s+'</span></div>').join('');$('checklist').style.display=courseMode==='long'?'none':'';applyWeather();updateHUD()}
 function resetInputs(){pressOwners.clear();keys.clear();releaseWheel();wheelAngle=0;lookYaw=0;lookSide=0;lookHold=0;nextCheck=.45;for(let k of Object.keys(holds))holds[k]=false;for(let id of ['gas','brake','lookLeft','lookRight'])$(id).classList.remove('active')}
 function openPanel(markup){DriveAudio.update(false,0,false,false);resetInputs();panel.innerHTML=markup;overlay.classList.remove('hidden')}
 function closePanel(){overlay.classList.add('hidden')}
@@ -1001,14 +1062,14 @@ function chooseWeather(key){
  $('sceneList').innerHTML=sceneListMarkup();wireSceneList();sim.scene=sceneForWeather(sceneIndex);sim.weather=activeWeather();updateStage();render(performance.now());
 }
 function makeStart(){
- mode='intro';openPanel('<h2>交通安全ドライブ</h2><p>持ち点6点。制限速度は自動で制御。事故または0点で再挑戦。</p><div class="weather-select"><div class="weather-label">走行条件を選択</div><div class="weather-options" role="group" aria-label="走行条件">'+Object.entries(WEATHER).map(([k,w])=>'<button type="button" class="weather-choice '+k+'" id="env-'+k+'" aria-pressed="'+String(k===weatherMode)+'"><span aria-hidden="true">'+w.icon+'</span>'+w.label+'</button>').join('')+'</div></div><div class="mode-picker"><button id="startBtn" class="primary mode-choice"><b>場面別コース</b><small>全'+SCENES.length+'場面を順に練習</small></button><button id="longBtn" class="primary mode-choice"><b>ロングコース</b><small>約1.1km・3ルートからランダム</small></button></div><div class="scene-title">個別練習（場面を選択）</div><div class="scenes" id="sceneList">'+sceneListMarkup()+'</div><p><b>スマホ：</b>ハンドルの縁を回すか、中央から左右へスライド。離すと中央へ。左・右確認は長押し。アクセルを離しても速度を維持（制限速度に応じて自動制御）。<br><b>PC：</b>W / ↑ アクセル、S / ↓ / Space ブレーキ、A・D / ←・→ ハンドル、Q / E 左右確認。</p><p class="note">違反点数は警視庁の基礎点数を参考にしたゲーム内判定です。制動・水膜・視覚現象は教育用の近似モデルです。</p>');$('startBtn').onclick=()=>beginCourse('scenes');$('longBtn').onclick=()=>beginCourse('long');for(const k of Object.keys(WEATHER))$('env-'+k).onclick=()=>chooseWeather(k);wireSceneList()
+ mode='intro';courseMode='scenes';courseOrder=SCENES.map((_,i)=>i);courseStep=sceneIndex;routeParts=[];previewSims.clear();previousSim=null;previousPart=null;checkpointPose=null;sim=new DriveSim(sceneIndex);sim.scene=sceneForWeather(sceneIndex);sim.weather=activeWeather();buildScene(sceneIndex);updateStage();render(performance.now());openPanel('<h2>交通安全ドライブ</h2><p>持ち点6点。制限速度は自動で制御。事故または0点で再挑戦。</p><div class="weather-select"><div class="weather-label">走行条件を選択</div><div class="weather-options" role="group" aria-label="走行条件">'+Object.entries(WEATHER).map(([k,w])=>'<button type="button" class="weather-choice '+k+'" id="env-'+k+'" aria-pressed="'+String(k===weatherMode)+'"><span aria-hidden="true">'+w.icon+'</span>'+w.label+'</button>').join('')+'</div></div><div class="mode-picker"><button id="startBtn" class="primary mode-choice"><b>場面別コース</b><small>全'+SCENES.length+'場面を順に練習</small></button><button id="longBtn" class="primary mode-choice"><b>ロングコース</b><small>10場面・毎回ランダム（新旧混合）</small></button></div><div class="scene-title">個別練習（場面を選択）</div><div class="scenes" id="sceneList">'+sceneListMarkup()+'</div><p><b>スマホ：</b>ハンドルの縁を回すか、中央から左右へスライド。離すと中央へ。左・右確認は長押し。アクセルを離しても速度を維持（制限速度に応じて自動制御）。<br><b>PC：</b>W / ↑ アクセル、S / ↓ / Space ブレーキ、A・D / ←・→ ハンドル、Q / E 左右確認。</p><p class="note">違反点数は警視庁の基礎点数を参考にしたゲーム内判定です。制動・水膜・視覚現象は教育用の近似モデルです。</p>');$('startBtn').onclick=()=>beginCourse('scenes');$('longBtn').onclick=()=>beginCourse('long');for(const k of Object.keys(WEATHER))$('env-'+k).onclick=()=>chooseWeather(k);wireSceneList()
 }
 function beginCourse(choice='scenes',index=0){
- courseMode=choice==='long'?'long':choice==='single'?'single':'scenes';if(courseMode==='long'){const choices=ROUTES.map((_,i)=>i).filter(i=>i!==routeVariant);routeVariant=choices[Math.floor(Math.random()*choices.length)];courseOrder=ROUTES[routeVariant].order.slice()}else courseOrder=courseMode==='single'?[index]:SCENES.map((_,i)=>i);DriveAudio.unlock();courseStep=0;routeParts=courseMode==='long'?makeRoute():[];previewSims=new Map();previousSim=null;previousPart=null;checkpointPose=null;
+ courseMode=choice==='long'?'long':choice==='single'?'single':'scenes';if(courseMode==='long'){const choices=ROUTES.map((_,i)=>i).filter(i=>i!==routeVariant);routeVariant=choices[Math.floor(Math.random()*choices.length)];courseOrder=randomCourse(weatherMode)}else courseOrder=courseMode==='single'?[index]:SCENES.map((_,i)=>i);DriveAudio.unlock();courseStep=0;routeParts=courseMode==='long'?makeRoute():[];previewSims=new Map();previousSim=null;previousPart=null;checkpointPose=null;
  results=[];attempts=Array(SCENES.length).fill(0);attemptLog=[];totalMiss=0;accidents=0;entryPoints=6;startStage(courseOrder[0])
 }
 function startStage(i,continuousPose=null){
- sceneIndex=i;courseStep=courseOrder.indexOf(i);attempts[i]=(attempts[i]||0)+1;sim=new DriveSim(i,entryPoints,courseMode==='long');sim.scene=sceneForWeather(i);sim.weather=activeWeather();mode='play';
+ sceneIndex=i;courseStep=courseOrder.indexOf(i);attempts[i]=(attempts[i]||0)+1;sim=new DriveSim(i,entryPoints,courseMode==='long');sim.scene=sceneForWeather(i);sim.weather=activeWeather();if(courseMode==='long'){sim.connector=routeParts[courseStep].connector;sim.triggerJitter=routeParts[courseStep].triggerJitter}mode='play';
  if(continuousPose){Object.assign(sim.p,continuousPose);sim.p.v=Math.min(sim.p.v,sim.scene.limit/3.6);checkpointPose={...sim.p};lookHold=0;nextCheck=.45}
  else{resetInputs();if(courseMode==='long'&&checkpointPose)Object.assign(sim.p,checkpointPose,{v:0,steer:0})}
  buildScene(i);updateStage();closePanel();last=performance.now();render(last)
@@ -1017,14 +1078,14 @@ function advanceLong(){
  if(courseStep>=courseOrder.length-1){showResults();return}
  const old=routeParts[courseStep],next=routeParts[courseStep+1],world=worldPoint(old,sim.p.x,sim.p.d),local=localPoint(next,world.x,world.z);
  const pose={...local,yaw:normalizeAngle(sim.p.yaw+old.yaw-next.yaw),v:sim.finishSpeed||0,steer:sim.p.steer};
- previousSim=sim;previousPart=old;startStage(courseOrder[courseStep+1],pose)
+ previousSim=sim;previousPart=old;previewSims.delete(courseStep+1);startStage(courseOrder[courseStep+1],pose)
 }
 function recordAttempt(){if(sim.recorded)return;sim.recorded=true;attemptLog.push({stage:sceneIndex,attempt:attempts[sceneIndex],kind:sim.kind,status:sim.status,violations:sim.violations.slice(),notices:sim.notices.slice(),speed:Math.round(sim.maxSpeed),points:sim.points})}
 function violationList(vs){if(!vs.length)return '';let merged={};for(let v of vs)merged[v.label]=(merged[v.label]||0)+v.points;return '<div class="deduction-list">'+Object.entries(merged).map(([name,n])=>'<div><span>'+name+'</span><b>−'+n+'点</b></div>').join('')+'</div>'}
 function showMiss(){recordAttempt();mode='miss';totalMiss++;if(sim.kind==='事故'){accidents++;DriveAudio.crash()}openPanel('<div class="overline">場面 ' +sectionNumber()+' ・ '+sim.kind+'</div><h2 class="miss">ミス</h2><p>'+sim.reason+'</p>'+violationList(sim.violations)+'<div class="retry-note">'+sim.scene.lesson+'</div><p>この場面の開始時の持ち点（'+entryPoints+'点）に戻して再挑戦。</p><button id="againBtn" class="primary">この場面に再挑戦</button>');$('againBtn').onclick=()=>startStage(sceneIndex)}
 function showClear(){mode='clear';if(sim.hazardFast)sim.caution('危険区間ではさらに速度を落としましょう');recordAttempt();let r={name:sim.scene.name,attempts:attempts[sceneIndex],time:Math.round(sim.t),speed:Math.round(sim.maxSpeed),limit:sim.scene.limit,violations:sim.violations.slice(),notices:sim.notices.slice(),points:sim.points};results[courseStep]=r;entryPoints=sim.points;if(courseMode==='long'){advanceLong();return}openPanel('<div class="overline">場面 ' +sectionNumber()+'</div><h2 class="good">'+(r.violations.length||r.notices.length?'場面クリア':'安全にクリア！')+'</h2><p>'+sim.scene.lesson+'</p><div class="stats"><div><b>'+r.points+' / 6</b><span>残り点数</span></div><div><b>'+r.time+'秒</b><span>クリア時間</span></div><div><b>'+r.speed+'</b><span>最高速度 km/h</span></div></div>'+violationList(r.violations)+(r.notices.length?'<p class="warn">注意：'+r.notices.join('／')+'</p>':'')+'<button id="nextBtn" class="primary">'+(courseStep===courseOrder.length-1?'リザルトを見る':'次の場面へ')+'</button>');$('nextBtn').onclick=()=>courseStep===courseOrder.length-1?showResults():startStage(courseOrder[courseStep+1])}
 function showResults(){mode='result';let deductions=6-entryPoints,allEvents=attemptLog.filter(a=>a.status!=='clear'&&a.violations.length);openPanel('<div class="overline">'+(courseMode==='long'?ROUTES[routeVariant].name:courseMode==='single'?'個別練習':'場面別コース')+' ・ '+WEATHER[activeWeather()].label+'</div><h2 class="good">運転リザルト</h2><p>全'+courseOrder.length+'場面クリア。違反や注意事項を振り返りましょう。</p><div class="stats"><div><b>'+entryPoints+' / 6</b><span>残り点数（−'+deductions+'）</span></div><div><b>'+totalMiss+'</b><span>ミス</span></div><div><b>'+accidents+'</b><span>事故</span></div></div><div class="summary">'+results.map((r,i)=>'<div class="result-row"><div class="row"><strong>'+r.name+'</strong><span>'+r.attempts+'回</span></div><div class="result-detail">最高 '+r.speed+' / 上限 '+r.limit+' km/h　'+(r.violations.length?'−'+r.violations.reduce((a,v)=>a+v.points,0)+'点':'減点なし')+'</div>'+violationList(r.violations)+(r.notices.length?'<div class="warn">'+r.notices.join('／')+'</div>':'')+'</div>').join('')+(allEvents.length?'<h3>再挑戦前の違反記録</h3>'+allEvents.map(a=>'<div class="result-row"><div class="result-detail">'+sceneForWeather(a.stage).name+'（'+a.attempt+'回目）</div>'+violationList(a.violations)+'</div>').join(''):'')+'</div><p class="note">クリアした各場面の減点を通算。再挑戦前の違反は別記録。基礎点数参考：<a href="https://www.keishicho.metro.tokyo.lg.jp/menkyo/torishimari/gyosei/seido/tensu.html" target="_blank" rel="noopener">警視庁</a>。判定は練習用です。</p><button id="restartCourse" class="primary">もう一度運転する</button>');$('restartCourse').onclick=makeStart}
-function pause(){if(mode==='play'){mode='pause';openPanel('<div class="overline">一時停止</div><h2>休憩中</h2><p>'+sim.scene.name+'の途中から再開できます。</p><button id="resumeBtn" class="primary">運転を再開</button><button id="newBtn" class="primary" style="background:#435e67;color:white">最初から練習</button>');$('resumeBtn').onclick=()=>{mode='play';closePanel();last=performance.now()};$('newBtn').onclick=makeStart}else if(mode==='pause'){mode='play';closePanel();last=performance.now()}}
+function pause(){if(mode==='play'){mode='pause';openPanel('<div class="overline">一時停止</div><h2>休憩中</h2><p>'+ (courseMode==='long'?'コース':sim.scene.name) +'の途中から再開できます。</p><button id="resumeBtn" class="primary">運転を再開</button><button id="newBtn" class="primary" style="background:#435e67;color:white">最初から練習</button>');$('resumeBtn').onclick=()=>{mode='play';closePanel();last=performance.now()};$('newBtn').onclick=makeStart}else if(mode==='pause'){mode='play';closePanel();last=performance.now()}}
 // Track each finger separately. Global releases cover drag-outs, cancelled touches, and controls hidden by panels.
 function releaseControl(id){pressOwners.delete(id);holds[id]=false;$(id).classList.remove('active')}
 function releasePointer(e){for(const [id,owner] of pressOwners)if(owner.pointer===e.pointerId)releaseControl(id);if(e.pointerId===wheelPointer)releaseWheel()}
