@@ -122,7 +122,14 @@ canvas,#controls,.dpad{touch-action:none}
 
 
 html,body{overscroll-behavior:none;-webkit-touch-callout:none}#game,#controls,#controls button,#dpad{touch-action:none;-webkit-tap-highlight-color:transparent}#titleSound{position:absolute;right:3%;top:4%;font-size:12px;min-height:32px;padding:5px 12px;background:#17293bb0;border:1px solid #d9b97a;color:#fff7d7}.heart.half{background:linear-gradient(90deg,#ff665e 50%,#51444a 50%);background-clip:text;-webkit-background-clip:text;color:transparent!important}
-#dpad button{appearance:none;-webkit-appearance:none}#topbtns{z-index:30;pointer-events:auto}#topbtns button{touch-action:manipulation;pointer-events:auto}#lightbar{display:inline-block!important;width:clamp(35px,7vw,85px)!important;height:9px!important;border:1px solid #e6d6a0;border-radius:3px;background:#192435!important;overflow:hidden;vertical-align:middle}#sandfill{display:block;height:100%;background:linear-gradient(90deg,#c18a38,#ffe6a1);width:100%}.debug-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left}.debug-grid label{display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:clamp(11px,2.7vh,16px)}.debug-grid select{min-width:0;max-width:70%;font-size:inherit;background:#17293b;color:#fff0c0;border:1px solid #c6a76a;padding:5px;touch-action:manipulation}.debug-grid input{accent-color:#d6ac66;touch-action:manipulation}.debug-note{font-size:12px;margin:5px}#panel:has(.debug-grid){max-height:95%;overflow:auto;touch-action:pan-y}#start{touch-action:none;-webkit-touch-callout:none}</style></head><body><main id="game"><canvas id="c" width="960" height="540"></canvas><div id="hud"><div class="hleft"><div class="life" id="hearts"></div><div class="timeread"><span>⌛</span> <span id="lightbar" role="progressbar" aria-label="砂時計"><span id="sandfill"></span></span></div></div><div class="hcenter" id="region">ROUND 1</div><div class="hright"><div id="coins">◉ 0 G</div><div id="gear" style="font-size:.73em;color:#d7e1c7">古びた剣　✦ 3</div></div><div id="bossui">森の魔王<div class="bar"><div id="bossbar"></div></div></div><div id="hint"></div><div id="toast"></div></div><div id="controls"><div class="dpad" id="dpad" role="group" aria-label="方向パッド"><button class="up" type="button" aria-label="上・調べる">▲</button><button class="left" type="button" aria-label="左">◄</button><div class="hub" aria-hidden="true"></div><button class="right" type="button" aria-label="右">►</button><button class="downkey" type="button" aria-label="下・防御">▼</button></div><div class="actions"><button class="action mag" data-key="c" aria-label="魔法"><span class="symbol">✦</span>MAGIC</button><button class="action attack" data-key="x" aria-label="攻撃"><span class="symbol">⚔</span>ATTACK</button><button class="action" data-key="z" aria-label="ジャンプ"><span class="symbol">↑</span>JUMP</button></div></div><div id="topbtns"><button id="padToggle" title="操作パッド表示切替" aria-label="操作パッド表示切替">PAD</button><button id="pause">Ⅱ</button></div><div id="screen" class="overlay"><div class="panel" id="panel"></div></div><div id="rotate">横画面でのプレイがおすすめ</div></main><script>
+#dpad button{appearance:none;-webkit-appearance:none}#topbtns{z-index:30;pointer-events:auto}#topbtns button{touch-action:manipulation;pointer-events:auto}#lightbar{display:inline-block!important;width:clamp(35px,7vw,85px)!important;height:9px!important;border:1px solid #e6d6a0;border-radius:3px;background:#192435!important;overflow:hidden;vertical-align:middle}#sandfill{display:block;height:100%;background:linear-gradient(90deg,#c18a38,#ffe6a1);width:100%}.debug-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left}.debug-grid label{display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:clamp(11px,2.7vh,16px)}.debug-grid select{min-width:0;max-width:70%;font-size:inherit;background:#17293b;color:#fff0c0;border:1px solid #c6a76a;padding:5px;touch-action:manipulation}.debug-grid input{accent-color:#d6ac66;touch-action:manipulation}.debug-note{font-size:12px;margin:5px}#panel:has(.debug-grid){max-height:95%;overflow:auto;touch-action:pan-y}#start{touch-action:none;-webkit-touch-callout:none}
+/* Compact round results and a simple dialog dismiss action. */
+.dialog-dismiss{width:clamp(40px,8vh,52px);height:clamp(40px,8vh,52px);min-height:0;padding:0;font-size:clamp(23px,5vh,34px);line-height:1}
+.round-clear h2{font-family:Georgia,serif;font-weight:900;font-size:clamp(24px,6vh,48px);letter-spacing:.055em;margin:0;line-height:1.15;color:#ffe6a7;text-shadow:0 2px 3px #090f1c}
+.round-clear .round-results{display:flex;align-items:center;justify-content:center;gap:clamp(16px,5vw,48px);margin:clamp(12px,3vh,26px) 0;color:#fff3d0;font-variant-numeric:tabular-nums;font-size:clamp(13px,3.5vh,22px);font-weight:700}
+.round-clear .round-results small{font-family:Georgia,serif;font-size:.62em;letter-spacing:.12em;color:#c2ae76;display:block;margin-bottom:4px}
+.round-clear #clearHome{font-size:clamp(11px,2.4vh,15px);padding:5px 16px;min-height:30px}
+</style></head><body><main id="game"><canvas id="c" width="960" height="540"></canvas><div id="hud"><div class="hleft"><div class="life" id="hearts"></div><div class="timeread"><span>⌛</span> <span id="lightbar" role="progressbar" aria-label="砂時計"><span id="sandfill"></span></span></div></div><div class="hcenter" id="region">ROUND 1</div><div class="hright"><div id="coins">◉ 0 G</div><div id="gear" style="font-size:.73em;color:#d7e1c7">古びた剣　✦ 3</div></div><div id="bossui">森の魔獣<div class="bar"><div id="bossbar"></div></div></div><div id="hint"></div><div id="toast"></div></div><div id="controls"><div class="dpad" id="dpad" role="group" aria-label="方向パッド"><button class="up" type="button" aria-label="上・調べる">▲</button><button class="left" type="button" aria-label="左">◄</button><div class="hub" aria-hidden="true"></div><button class="right" type="button" aria-label="右">►</button><button class="downkey" type="button" aria-label="下・防御">▼</button></div><div class="actions"><button class="action mag" data-key="c" aria-label="魔法"><span class="symbol">✦</span>MAGIC</button><button class="action attack" data-key="x" aria-label="攻撃"><span class="symbol">⚔</span>ATTACK</button><button class="action" data-key="z" aria-label="ジャンプ"><span class="symbol">↑</span>JUMP</button></div></div><div id="topbtns"><button id="padToggle" title="操作パッド表示切替" aria-label="操作パッド表示切替">PAD</button><button id="pause">Ⅱ</button></div><div id="screen" class="overlay"><div class="panel" id="panel"></div></div><div id="rotate">横画面でのプレイがおすすめ</div></main><script>
 'use strict';
 const $=id=>document.getElementById(id), cv=$('c'), g=cv.getContext('2d');let W=960;const H=540,FLOOR=429,WORLD=5000,CAMERA_TOP=-570,ARENA_WIDTH=1500,BOSS_GATE=4880,ARENA_EXIT=1250;
 const ravines=[[1475,1555],[3575,3815]];function aboveGap(x){return !bossRoom&&ravines.some(([l,r])=>x>l+5&&x<r-5)}
@@ -136,7 +143,7 @@ let padEnabled=touchDevice;
 function resizeCanvas(){let ww=960;if(touchDevice&&window.innerWidth>window.innerHeight)ww=clamp(Math.round(H*window.innerWidth/window.innerHeight),960,1500);if(cv.width!==ww){W=ww;cv.width=W;cv.height=H}}
 window.addEventListener('resize',resizeCanvas);resizeCanvas();
 
-const keys=new Set(), taps=new Set();let p, enemies=[],loot=[],particles=[], projectiles=[], platforms=[], props=[], signs=[], boss, cam=0,camY=0, now=0, elapsed=0, toastUntil=0, checkpoint=null, checkpointUsed=false, timeUsed=new Set(), shopFlags={blade:false,armor:0,shield:0,boots:false}, secretFound=false, bossDefeated=false,bossRoom=false,rewardClaimed=false,rewardX=750,blocks=[],lift=null,lifts=[],canopyFound=false;
+const keys=new Set(), taps=new Set();let p, enemies=[],loot=[],particles=[], projectiles=[], platforms=[], props=[], signs=[], boss, cam=0,camY=0, now=0, elapsed=0, toastUntil=0, checkpoint=null, checkpointUsed=false, timeUsed=new Set(), shopFlags={blade:false,armor:0,shield:0,boots:false}, bronzeChestOpened=false, bossDefeated=false,bossRoom=false,rewardClaimed=false,rewardX=750,blocks=[],lift=null,lifts=[],canopyFound=false;
 function down(k){if(!keys.has(k))taps.add(k);keys.add(k)}function up(k){keys.delete(k)}function tap(k){return taps.has(k)}window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','z','x','c','p','Escape','Enter','Backspace'].includes(k))e.preventDefault();if(mode==='shop'&&(k==='Escape'||k==='Backspace'||k==='ArrowDown')&&!e.repeat){leaveShop();return}down(k);if(mode==='title'&&(k==='Enter'||k===' ')&&!e.repeat&&$('start')){$('start').click();return}if((k==='p'||k==='Escape')&&!e.repeat){if(mode==='play')pauseGame();else if(mode==='pause')resume()}});window.addEventListener('keyup',e=>up(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>{clearInput()});const actionPointers=new Map();document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();actionPointers.set(e.pointerId,b);try{b.setPointerCapture(e.pointerId)}catch(_){}down(k);b.classList.add('down')})});
 const dpad=$('dpad');let dpadPointer=null,padDir=null;
 function dirFromPointer(e){const r=dpad.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);if(Math.max(Math.abs(x),Math.abs(y))<.20)return null;return Math.abs(x)>Math.abs(y)?(x<0?'ArrowLeft':'ArrowRight'):(y<0?'ArrowUp':'ArrowDown')}
@@ -161,8 +168,9 @@ function pauseGame(){if(mode!=='play')return;mode='pause';playMusic(null);panel(
 function resume(){mode='play';closePanel();playMusic(boss?.active&&!bossDefeated?'boss':'forest')}
 $('pause').onclick=pauseGame;$('padToggle').onclick=()=>{padEnabled=!padEnabled;document.documentElement.classList.toggle('padmode',padEnabled);$('controls').classList.toggle('on',padEnabled&&mode==='play');};
 function flash(t,d=1.6){$('toast').textContent=t;$('toast').style.opacity=1;toastUntil=now+d}
-const WEAPONS=[{name:'古びた剣',damage:1,reach:92,color:'#fff4bf'},{name:'青銅の剣',damage:2,reach:102,color:'#ffdaa0'},{name:'鉄の剣',damage:3,reach:113,color:'#d9f4ff'},{name:'森晶の剣',damage:4,reach:120,color:'#a6ffce'}];
-const ROUND=1; // v7 contains only Round 1; future rounds must set their own number.
+const WEAPONS=[{name:'古びた剣',damage:1,reach:92,color:'#fff4bf'},{name:'青銅の剣',damage:2,reach:102,color:'#ffdaa0'},{name:'鉄の剣',damage:3,reach:113,color:'#d9f4ff'}];
+const ROUND=1; // Each later round will provide its own map and round number.
+const ROUND1_SWORD_CHEST={x:2290,y:282};
 const SHIELDS=[{name:'なし',damage:1,push:180},{name:'木の盾',damage:1,push:130},{name:'鉄の盾',damage:0,push:65},{name:'魔法の盾',damage:0,push:0}];
 const ARMORS=['旅装','革の鎧','鉄の鎧','聖騎士の鎧'];
 const STAGE_SWORD_CAP=2, ENEMY_SIZE={beetle:{w:84,h:66},moth:{w:88,h:73},slime:{w:72,h:62},stone:{w:106,h:92}};
@@ -179,7 +187,7 @@ function moveLifts(dt){for(const l of lifts){let ox=l.x,oy=l.y;if(l.axis==='x')l
 function reset(){
  bossRoom=false;bossDefeated=false;rewardClaimed=false;canopyFound=false;camY=0;
  p={x:285,y:FLOOR-84,w:52,h:84,sword:0,vx:0,vy:0,dir:1,onGround:true,hp:6,maxhp:6,coins:12,magic:3,revive:0,light:100,atk:0,cd:0,inv:0,walk:0,damage:1};
- elapsed=0;cam=cameraTarget();checkpoint=null;checkpointUsed=false;timeUsed=new Set();shopFlags={blade:false,armor:0,shield:0,boots:false};secretFound=false;enemies=[];loot=[];particles=[];projectiles=[];
+ elapsed=0;cam=cameraTarget();checkpoint=null;checkpointUsed=false;timeUsed=new Set();shopFlags={blade:false,armor:0,shield:0,boots:false};bronzeChestOpened=false;enemies=[];loot=[];particles=[];projectiles=[];
  blocks=[{x:810,y:385,w:180,natural:true},{x:990,y:322,w:390,natural:true},{x:1380,y:385,w:95,natural:true},{x:1555,y:365,w:220,natural:true},{x:1930,y:333,w:185,natural:true},{x:2210,y:282,w:155,natural:true},{x:2550,y:369,w:60,breakable:true},{x:2650,y:343,w:185,natural:true},{x:2960,y:320,w:150,natural:true},{x:3250,y:365,w:325,natural:true},{x:3815,y:352,w:260,natural:true},{x:4200,y:390,w:86,natural:true},{x:4286,y:325,w:235,natural:true}];
  // All prior stair blocks, platforms and the horizontal lift remain intact.
  platforms=[null,null,null,null,null,null,
@@ -267,7 +275,7 @@ function updateEnemy(e,dt){
  }
 }
 
-function enterBossRoom(){bossRoom=true;rewardClaimed=false;bossDefeated=false;boss=makeBoss(true);if(bossMusic)bossMusic.currentTime=0;p.x=220;p.y=FLOOR-p.h;p.vx=p.vy=p.atk=0;p.onGround=true;p.groundRef=null;p.inv=.5;projectiles=[];particles=[];cam=cameraTarget();camY=0;clearInput();playMusic('boss');sfx('boss');flash('森の魔王',2.0)}
+function enterBossRoom(){bossRoom=true;rewardClaimed=false;bossDefeated=false;boss=makeBoss(true);if(bossMusic)bossMusic.currentTime=0;p.x=220;p.y=FLOOR-p.h;p.vx=p.vy=p.atk=0;p.onGround=true;p.groundRef=null;p.inv=.5;projectiles=[];particles=[];cam=cameraTarget();camY=0;clearInput();playMusic('boss');sfx('boss');flash('森の魔獣',2.0)}
 const bossPatterns=['wave','charge','slam'];
 function bossPose(){let frame=0,w=156,h=155; if(boss.phase==='warn'){if(boss.next==='charge'){frame=2;w=174;h=114}else{frame=1;w=150;h=194}}
  else if(boss.phase==='charge'){frame=3;w=174;h=76}
@@ -312,7 +320,7 @@ function hitBoss(d,sourceX=p.x+p.w/2){if(!boss.active||bossDefeated)return false
  if(boss.phase!=='recover'){burst(boss.x+boss.w/2,boss.y+55,'#b5b9a3',6);sfx('bell');return false}
  if(boss.hitCD>0)return false;
  boss.hp=Math.max(0,boss.hp-d);boss.hitCD=.30;boss.flash=.15;boss.knockDir=boss.x+boss.w/2>=sourceX?1:-1;boss.knockTime=.16;burst(boss.x+boss.w/2,FLOOR-70,'#ffcd72',12);sfx('bossHurt');
- if(boss.hp<=0){bossDefeated=true;boss.active=false;projectiles=[];rewardX=clamp(boss.x+boss.w/2,150,ARENA_EXIT-145);burst(boss.x+boss.w/2,FLOOR-75,'#f8dc86',65);$('bossui').style.display='none';playMusic('forest');sfx('heal');flash('魔王撃破！',2.5)}
+ if(boss.hp<=0){bossDefeated=true;boss.active=false;projectiles=[];rewardX=clamp(boss.x+boss.w/2,150,ARENA_EXIT-145);burst(boss.x+boss.w/2,FLOOR-75,'#f8dc86',65);$('bossui').style.display='none';playMusic('forest');sfx('heal');flash('魔獣撃破！',2.5)}
  return true}
 
 function swordActive(){return p.atk>.018&&p.swingHits instanceof Set}
@@ -330,17 +338,18 @@ function resolveSword(){if(!swordActive())return;if(bossRoom){strikeBoss()}else{
 function attack(){if(p.cd>0)return;p.atk=.24;p.cd=.31;p.attackDir=p.dir;p.swingHits=new Set();sfx('swing');resolveSword()}
 function magic(){if(p.magic<=0){flash('魔法がありません');return}p.magic--;sfx('magic');projectiles.push({x:p.x+18+p.dir*25,y:p.y+28,vx:p.dir*580,vy:0,life:1.3,enemy:false,kind:'magic',damage:weapon().damage});burst(p.x+18,p.y+28,'#9eefff',13)}
 const TIME_STATIONS=[{x:2860,y:FLOOR}];function nearTime(x){return !bossRoom&&TIME_STATIONS.find(t=>!timeUsed.has(t.x)&&Math.abs(x-t.x)<65&&Math.abs(p.y+p.h-t.y)<35)}
+function nearRound1SwordChest(x){const c=ROUND1_SWORD_CHEST;return ROUND===1&&!bossRoom&&!bronzeChestOpened&&Math.abs(x-c.x)<55&&Math.abs(p.y+p.h-c.y)<50}
 function interact(){const x=p.x+p.w/2;const ts=nearTime(x);if(ts){timeUsed.add(ts.x);p.light=100;sfx('bell');flash('砂時計を回復！');return}
  if(bossRoom){
-  if(bossDefeated&&!rewardClaimed&&Math.abs(x-rewardX)<95){rewardClaimed=true;p.sword=3;p.damage=weapon().damage;p.coins+=30;sfx('heal');burst(rewardX,FLOOR-30,'#b6ffd3',26);flash('森晶の剣・30 G・村の灯火を手に入れた！',4);return}
+  if(bossDefeated&&!rewardClaimed&&Math.abs(x-rewardX)<95){rewardClaimed=true;p.coins+=30;sfx('heal');burst(rewardX,FLOOR-30,'#b6ffd3',26);flash('村の灯火・30 G',2.6);return}
   if(Math.abs(x-ARENA_EXIT)<90){if(bossDefeated&&rewardClaimed)win();else sfx('bell');return}
   return
  }
  if(Math.abs(x-BOSS_GATE)<90&&p.onGround&&p.y+p.h>=FLOOR-10){enterBossRoom();return}
- if(!canopyFound&&Math.abs(x-2670)<75&&Math.abs(p.y+p.h+136)<33){canopyFound=true;p.coins+=35;p.magic+=2;shopFlags.boots=true;burst(2670,-170,'#ffe8a7',30);sfx('heal');flash('空の宝箱　35 G・魔法 +2・旅人の靴',3);return}
+ if(!canopyFound&&Math.abs(x-2670)<75&&Math.abs(p.y+p.h+136)<33){canopyFound=true;p.coins+=35;p.magic+=2;burst(2670,-170,'#ffe8a7',30);sfx('heal');flash('35 G・魔法 +2',2.6);return}
  if(nearRecovery(x)){openRecovery();return}
  if(ROUND>=2&&Math.abs(x-3130)<85&&p.y+p.h>FLOOR-75){shop(ROUND);return}
-if(Math.abs(x-660)<75){mode='dialog';panel(`<h2>村からのお願い</h2><p>魔物が村の大切な灯火を奪ってしまった。<br>森の奥にいる魔物を倒して、灯火を取り戻しておくれ！</p><button id="ok">わかった</button>`);$('ok').onclick=resume;return}if(Math.abs(x-4600)<78){if(!checkpointUsed)checkpoint={x:4565};if(ROUND===1&&p.sword<1){p.sword=1;p.damage=weapon().damage;}sfx('heal');flash(`${checkpointUsed?'復活済み':'再開地点を登録'}　青銅の剣（未所持時）`,2.6);return}if(Math.abs(x-2290)<55&&Math.abs(p.y+p.h-282)<50&&!secretFound){secretFound=true;drop(2290,260,'coin',25);drop(2315,260,'magic');burst(2290,260,'#ffe4a8',23);sfx('bell');flash('隠された宝箱を発見！',2.1);return}}
+if(Math.abs(x-660)<75){mode='dialog';panel(`<h2>村からのお願い</h2><p>魔物が村の大切な灯火を奪ってしまった。<br>森の奥にいる魔物を倒して、灯火を取り戻しておくれ！</p><button id="ok" class="dialog-dismiss" aria-label="閉じる">×</button>`);$('ok').onclick=resume;return}if(Math.abs(x-4600)<78){if(!checkpointUsed)checkpoint={x:4565};sfx('heal');flash(checkpointUsed?'復活済み':'再開地点を登録',2.6);return}if(nearRound1SwordChest(x)){bronzeChestOpened=true;const upgraded=p.sword<1;if(upgraded){p.sword=1;p.damage=weapon().damage}const c=ROUND1_SWORD_CHEST;drop(c.x,c.y-22,'coin',25);drop(c.x+25,c.y-22,'magic');burst(c.x,c.y-22,'#ffe4a8',23);sfx('heal');flash(upgraded?'青銅の剣を入手！':'25 G・魔法 +2',2.6);return}}
 // Optional paid recovery stations: later maps opt in by defining a station.
 const RECOVERY_STATIONS={};
 function recoveryPrices(tier){const sword=Math.round(8*Math.pow(1.55,tier-2)*7/5)*5;return {one:Math.max(2,Math.round(sword/12)),full:Math.round(sword/2)}}
@@ -362,7 +371,8 @@ function shop(tier=2){if(tier<2)return;mode='shop';playMusic('shop');p.vx=0;p.at
  for(const [id,icon,name,detail,cost,owned] of items){$('buy'+id).onclick=()=>{if(owned||p.coins<cost||mode!=='shop')return;p.coins-=cost;shopLine=actions[id]();sfx(id==='heal'?'heal':'coin');draw()}}
  };draw()}
 
-function win(){mode='win';playMusic('clear');const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);panel(`<div class="eyebrow">ROUND CLEAR</div><h2>小さな灯火、大きな希望</h2><p>リオは魔物を倒し、奪われた灯火を村に取り戻した！<br>村のみんなに笑顔が戻った。<br>次の冒険は、北の山へ。</p><p>クリアタイム ${m}:${String(s).padStart(2,'0')}　所持金 ${p.coins} G<br>隠し宝箱 ${secretFound?'発見！':'未発見'}</p><button id="again">もう一度遊ぶ</button><p class="small">試作ステージはここまで。</p>`);$('again').onclick=showTitle}
+function win(){mode='win';playMusic('clear');const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);panel(`<div class="round-clear"><h2>ROUND ${ROUND} CLEAR</h2><div class="round-results"><div><small>TIME</small>${m}:${String(s).padStart(2,'0')}</div><div><small>GOLD</small>${p.coins} G</div></div><button id="clearHome" class="subtle" aria-label="タイトルへ">⌂ TITLE</button></div>`);$('clearHome').onclick=showTitle}
+
 function step(dt){
  now+=dt;if(mode==='dying'){deathTime+=dt;if(deathTime>=DEATH_DURATION)showDeathPanel();taps.clear();return}if(toastUntil<now)$('toast').style.opacity=0;if(mode!=='play'){taps.clear();return}
  elapsed+=dt;p.interactLock=Math.max(0,(p.interactLock||0)-dt);p.cd=Math.max(0,p.cd-dt);p.atk=Math.max(0,p.atk-dt);p.inv=Math.max(0,p.inv-dt);p.light-=dt*.53;if(p.light<=0){p.light=100;if(!debugInvincible){p.hp=Math.max(0,p.hp-1);sfx('hurt');flash('砂時計が空になった！ ハート −1');}if(p.hp<=0)die();if(mode!=='play'){taps.clear();return}}
@@ -389,10 +399,10 @@ function step(dt){
  cam=lerp(cam,cameraTarget(),Math.min(dt*7,1));camY=lerp(camY,cameraYTarget(),Math.min(dt*6,1));camY=bossRoom?0:clamp(clamp(camY,p.y+p.h-(H-80),p.y-85),CAMERA_TOP,0);
  cam=clamp(clamp(cam,p.x+p.w/2-W*.60,p.x+p.w/2-W*.28),0,Math.max(0,worldLimit()-W));let x=p.x+p.w/2,msg='';
  if(bossRoom){if(bossDefeated&&!rewardClaimed&&Math.abs(x-rewardX)<95)msg='↑　宝箱を開ける';else if(Math.abs(x-ARENA_EXIT)<90)msg=rewardClaimed?'↑　出口へ':'封印された出口'}
- else if(Math.abs(x-BOSS_GATE)<90&&p.y+p.h>FLOOR-10)msg='↑　ボスの部屋へ';else if(!canopyFound&&Math.abs(x-2670)<75&&Math.abs(p.y+p.h+136)<33)msg='↑　宝箱を開ける';else if(nearTime(x))msg='↑　砂時計を回復';else if(nearRecovery(x))msg='↑　回復の宿';else if(ROUND>=2&&Math.abs(x-3130)<85&&p.y+p.h>FLOOR-75)msg='↑　鍛冶屋';else if(Math.abs(x-660)<75)msg='↑　石碑を読む';else if(Math.abs(x-4600)<78)msg=checkpointUsed?'復活済み':'↑　再開地点を登録';else if(Math.abs(x-2290)<55&&Math.abs(p.y+p.h-282)<50&&!secretFound)msg='↑　何かが隠れている';
+ else if(Math.abs(x-BOSS_GATE)<90&&p.y+p.h>FLOOR-10)msg='↑　ボスの部屋へ';else if(!canopyFound&&Math.abs(x-2670)<75&&Math.abs(p.y+p.h+136)<33)msg='↑　宝箱を開ける';else if(nearTime(x))msg='↑　砂時計を回復';else if(nearRecovery(x))msg='↑　回復の宿';else if(ROUND>=2&&Math.abs(x-3130)<85&&p.y+p.h>FLOOR-75)msg='↑　鍛冶屋';else if(Math.abs(x-660)<75)msg='↑　石碑を読む';else if(Math.abs(x-4600)<78)msg=checkpointUsed?'復活済み':'↑　再開地点を登録';else if(nearRound1SwordChest(x))msg='↑　宝箱を開ける';
  $('hint').textContent=msg;$('hint').style.opacity=msg?1:0;
  if($('hearts').dataset?.last!==p.hp+':'+p.maxhp){if($('hearts').dataset)$('hearts').dataset.last=p.hp+':'+p.maxhp;$('hearts').innerHTML=Array.from({length:p.maxhp},(_,i)=>'<span class="heart'+(i>=p.hp?' empty':i+1>p.hp?' partial':'')+'"'+(i<p.hp&&i+1>p.hp?' style="background:linear-gradient(90deg,#ff665e '+((p.hp-i)*100)+'%,#51444a '+((p.hp-i)*100)+'%);background-clip:text;-webkit-background-clip:text;color:transparent"':'')+'>♥</span>').join('')}
- $('sandfill').style.width=clamp(p.light,0,100)+'%';$('lightbar').setAttribute('aria-valuenow',Math.ceil(p.light));$('coins').textContent='◉ '+p.coins+' G　✦ '+p.magic;$('gear').textContent=weapon().name+(p.revive?'　⚗ '+p.revive:'');$('region').textContent=bossRoom?'1-1　魔王の間':x<780?'1-1　村':p.y+p.h<120?'1-1　森の上層':x<3000?'1-1　森':'1-1　廃道';$('bossui').style.display=boss.active?'block':'none';$('bossbar').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%';
+ $('sandfill').style.width=clamp(p.light,0,100)+'%';$('lightbar').setAttribute('aria-valuenow',Math.ceil(p.light));$('coins').textContent='◉ '+p.coins+' G　✦ '+p.magic;$('gear').textContent=weapon().name+(p.revive?'　⚗ '+p.revive:'');$('region').textContent=bossRoom?'1-1　ボスの間':x<780?'1-1　村':p.y+p.h<120?'1-1　森の上層':x<3000?'1-1　森':'1-1　廃道';$('bossui').style.display=boss.active?'block':'none';$('bossbar').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%';
 
  taps.clear()
 }
@@ -445,7 +455,7 @@ function render(){g.clearRect(0,0,W,H);g.drawImage(sky,0,0);strip(mountains[0],c
  g.save();g.globalCompositeOperation='screen';for(let i=0;i<5;i++){let x=((i*315+170-cam*.43)%1550+1550)%1550-190;let grad=g.createLinearGradient(x,70,x-200,420);grad.addColorStop(0,'#f4ebc515');grad.addColorStop(.6,'#f4e4b327');grad.addColorStop(1,'#e5e7bb00');poly(g,[[x,0],[x+48,0],[x-130,450],[x-230,450]],grad)}g.restore();
  if(cam<850){house(5,175,152,'#775143','');house(220,232,155,'#765248','鍛冶屋');house(465,172,111,'#556459','');lamp(182);lamp(650);npc(510,FLOOR,true)}if(cam+W>2800&&cam<3250){house(3045,165,115,'#586455','旅の店');lamp(3220)}
  for(let [x,w,h] of [[3305,80,125],[3570,145,145],[3785,57,100],[4010,126,168],[4250,84,110],[4780,110,248],[4970,60,180],[5710,96,236],[5945,70,180]])ruins(x,w,h);
- if(cam+W>4500&&cam<4770)shrine(4600);if(cam+W>2325&&cam<2380)chest(2350,314,secretFound);
+ if(cam+W>4500&&cam<4770)shrine(4600);if(ROUND===1&&cam+W>2220&&cam<2370)chest(ROUND1_SWORD_CHEST.x,ROUND1_SWORD_CHEST.y,bronzeChestOpened);
  for(let b of platforms)if(b)stonePlatform(b);ground();gapArt();for(let [x,y] of (ROUND>=2?[[3130,FLOOR]]:[]))if(x-cam>-50&&x-cam<W+50){npc(x,y);glow(x-cam,y-30,25,'#eac58b')}
  for(let o of loot){if(o.got)continue;let x=o.x-cam,y=o.y+Math.sin(now*5+o.x)*4;if(x<0||x>W)continue;if(o.kind==='coin'){glow(x,y,23,'#edcb60');let ww=5+Math.abs(Math.sin(now*5+o.x))*6;rect(g,x-ww/2,y-8,ww,16,'#a97e38');rect(g,x-ww/2+2,y-6,ww-4,12,'#fce78e');rect(g,x-1,y-5,2,8,'#bf9346')}else if(o.kind==='heal'){glow(x,y,24,'#f2a19a');poly(g,[[x,y+8],[x-9,y-3],[x-5,y-9],[x,y-5],[x+5,y-9],[x+9,y-3]],'#e67c76')}else{glow(x,y,o.kind==='flame'?65:28,o.kind==='flame'?'#ffd77f':'#9bf4d4');poly(g,[[x,y-13],[x+7,y-1],[x,y+13],[x-7,y-1]],o.kind==='flame'?'#fff1aa':'#a4f3dc')}}
  for(let e of enemies)enemyArt(e);if(boss&&boss.x-cam<W+120&&boss.x-cam>-150)bossArt();if(p&&mode!=='title')hero();
@@ -606,7 +616,7 @@ function scenicBlock(b){if(b.broken)return;if(b.natural){naturalLand(b);return;}
  rect(g,x,y,w,3,'#fff0bd');rect(g,x,y+3,w,5,'#bf945b');rect(g,x,y+8,w,2,'#5b4530');rect(g,x+1,y+10,3,h-10,'#91a08970');
  if(b.breakable){g.save();g.strokeStyle='#171e20';g.lineWidth=4;g.beginPath();g.moveTo(x+w*.55,y+8);g.lineTo(x+w*.38,y+27);g.lineTo(x+w*.64,y+39);g.lineTo(x+w*.43,FLOOR-5);g.moveTo(x+w*.38,y+27);g.lineTo(x+7,y+35);g.stroke();g.restore();glow(x+w/2,y+12,16,'#e4c76e')}
 }
-function drawGate(x,locked=false,label='魔王の間'){x-=cam;if(x<-90||x>W+90)return;let y=FLOOR;
+function drawGate(x,locked=false,label='ボスの間'){x-=cam;if(x<-90||x>W+90)return;let y=FLOOR;
  g.save();g.translate(x,y);g.lineWidth=9;g.strokeStyle='#898474';g.fillStyle='#182b31';g.beginPath();g.moveTo(-48,0);g.lineTo(-48,-92);g.quadraticCurveTo(-48,-134,0,-159);g.quadraticCurveTo(48,-134,48,-92);g.lineTo(48,0);g.closePath();g.fill();g.stroke();
  g.lineWidth=2;g.strokeStyle='#e1be78';g.stroke();g.fillStyle=locked?'#4c4539':'#264645';g.fillRect(-41,-92,82,92);g.strokeStyle='#d0ab64';g.lineWidth=3;g.beginPath();g.moveTo(0,-117);g.lineTo(0,0);g.moveTo(-30,-58);g.lineTo(0,-80);g.lineTo(30,-58);g.lineTo(0,-36);g.closePath();g.stroke();g.restore();glow(x,y-61,locked?9:28,locked?'#a8884e':'#9cf3cb');
  g.save();g.font='bold 15px sans-serif';g.textAlign='center';g.fillStyle='#fff0c8';g.strokeStyle='#182b31';g.lineWidth=4;g.strokeText(label,x,y-174);g.fillText(label,x,y-174);g.restore()
@@ -636,7 +646,7 @@ function renderNew(){
  if(cam<780){loreStone(660)}for(const t of TIME_STATIONS){if(!timeUsed.has(t.x)){let x=t.x-cam;glow(x,t.y-35,35,'#f6d284');g.font='32px sans-serif';g.textAlign='center';g.fillText('⌛',x,t.y-12)}}
  if(ROUND>=2&&cam+W>3060&&cam<3230)shopMerchant(3130,true);
  if(cam+W>4500&&cam<4770)shrineNew(4600);const recovery=recoveryStation();if(recovery){drawProp('shrine',recovery.x-cam,recovery.y??FLOOR,100);}
- if(cam+W>2220&&cam<2370&&(secretFound||Math.abs(p.x-2290)<160))chestNew(2290,282,secretFound);if(cam+W>2600&&cam<2750)chestNew(2670,-136,canopyFound);
+ if(ROUND===1&&cam+W>2220&&cam<2370)chestNew(ROUND1_SWORD_CHEST.x,ROUND1_SWORD_CHEST.y,bronzeChestOpened);if(cam+W>2600&&cam<2750)chestNew(2670,-136,canopyFound);
  for(let o of loot){if(o.got)continue;let x=o.x-cam,y=o.y+Math.sin(now*5+o.x)*4;if(x<-20||x>W+20)continue;
  if(o.kind==='coin'){smallCoin(x,y,o.x);if(o.amount>=10){g.font='bold 12px sans-serif';g.fillStyle='#fff0ae';g.textAlign='center';g.fillText(o.amount,x,y-14)}}
  else if(o.kind==='revive'){glow(x,y,25,'#c7a4ff');rect(g,x-7,y-8,14,18,'#b77de7');rect(g,x-4,y-14,8,7,'#e8d7aa');rect(g,x-4,y-2,8,3,'#fff')}else if(o.kind==='heal'){glow(x,y,25,'#f6a170');poly(g,[[x,y+10],[x-10,y-4],[x-5,y-10],[x,y-6],[x+5,y-10],[x+10,y-4]],'#f16462')}
