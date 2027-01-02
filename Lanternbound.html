@@ -964,6 +964,18 @@ function chooseMidAttack(b,dist){
  if(next===b.lastAttack&&b.sameAttack>=2)next=next==='bubble'?'pounce':'bubble';
  b.sameAttack=next===b.lastAttack?b.sameAttack+1:1;b.lastAttack=next;return next
 }
+// Summit guardian's six-way shot: lock direction at the stationary warning,
+// emit six equally-spaced rays, and leave a true player-width gap at ground level.
+const SUMMIT_FAN_STEP=26*Math.PI/180,SUMMIT_FAN_SPEED=285;
+const SUMMIT_SHOT_DURATION=1.03,SUMMIT_SHOT_HOVER=.28;
+function spawnSummitFan(b){
+ const x=b.x+b.w/2,y=b.y+b.h*.65;
+ const aim=clamp(Math.atan2(b.warnX-x,FLOOR-42-y),-10*Math.PI/180,10*Math.PI/180);
+ for(let i=0;i<6;i++){
+  const a=aim+(i-2.5)*SUMMIT_FAN_STEP;
+  projectiles.push({x,y,vx:Math.sin(a)*SUMMIT_FAN_SPEED,vy:Math.cos(a)*SUMMIT_FAN_SPEED,life:3.6,enemy:true,kind:'feather'});
+ }
+}
 function updateRound2Boss(dt){
  if(!boss.active||bossDefeated)return;
  const b=boss,mid=r2Room==='mid',px=p.x+p.w/2,cx=b.x+b.w/2,dist=px-cx;
@@ -994,12 +1006,14 @@ function updateRound2Boss(dt){
    if(Math.abs(dist)>180)b.x=clamp(b.x+b.dir*150*dt,40,ARENA_WIDTH-b.w-40);
    else if(b.timer<=0){b.phase='warn';b.timer=1.10;b.warnDuration=1.10;b.warnX=clamp(px,90,ARENA_WIDTH-90);b.startX=b.x;b.startY=b.y;b.next=b.pattern%3===0?'dive':'feather';b.hitAttack=false;sfx('bell')}
   }else if(b.phase==='warn'&&b.timer<=0){
-   b.phase=b.next;b.timer=b.next==='dive'?.82:1.03;b.startX=b.x;b.startY=b.y;sfx('bossAttack');
-   if(b.next==='feather')for(let i=-1;i<=1;i++){const vx=clamp((b.warnX-(b.x+b.w/2))*.55,-160,160)+i*102;projectiles.push({x:b.x+b.w/2,y:b.y+b.h*.65,vx,vy:205,life:1.9,enemy:true,kind:'feather'})}
+   b.phase=b.next;b.timer=b.next==='dive'?.82:SUMMIT_SHOT_DURATION;b.startX=b.x;b.startY=b.y;sfx('bossAttack');
+   if(b.next==='feather')spawnSummitFan(b);
   }else if(b.phase==='dive'){
    const u=clamp(1-b.timer/.82,0,1);b.x=clamp(lerp(b.startX,b.warnX-b.w/2,u),40,ARENA_WIDTH-b.w-40);b.y=lerp(b.startY,FLOOR-b.h,Math.sin(u*Math.PI*.5));if(b.timer<=0){b.phase='recover';b.timer=2.25;b.y=FLOOR-b.h;burst(b.x+b.w/2,FLOOR-8,'#bbd4cf',25)}
   }else if(b.phase==='feather'){
-   const u=clamp(1-b.timer/1.03,0,1);b.y=lerp(b.startY,FLOOR-b.h,u*u);if(b.timer<=0){b.phase='recover';b.timer=1.75;b.y=FLOOR-b.h}
+   // Hold still in the air at release, then descend into the original recovery window.
+   const t=SUMMIT_SHOT_DURATION-b.timer,u=clamp((t-SUMMIT_SHOT_HOVER)/(SUMMIT_SHOT_DURATION-SUMMIT_SHOT_HOVER),0,1);
+   b.x=b.startX;b.y=lerp(b.startY,FLOOR-b.h,u*u);if(b.timer<=0){b.phase='recover';b.timer=1.75;b.y=FLOOR-b.h}
   }else if(b.phase==='recover'&&b.timer<=0){b.pattern++;b.phase='takeoff';b.timer=.53;b.startY=b.y}
   else if(b.phase==='takeoff'){let u=clamp(1-b.timer/.53,0,1);b.y=lerp(b.startY,42,Math.sin(u*Math.PI*.5));if(b.timer<=0){b.phase='approach';b.timer=1.25;b.y=42}}
  }
@@ -1163,7 +1177,7 @@ function renderRound2(){
   drawR2Loot();for(let e of enemies)renderR2Enemy(e)
  }
  if(p)heroNew();
- for(let o of projectiles){if(o.kind==='bubble'){drawMidBubble(o);continue}let x=o.x-cam;glow(x,o.y,o.enemy?23:40,o.enemy?'#e0d5a4':'#92e9ff');if(o.kind==='feather'){poly(g,[[x-6,o.y-8],[x+7,o.y-2],[x-1,o.y+10]],'#e3f0e2')}else{rect(g,x-5,o.y-5,10,10,o.enemy?'#8ee0ec':'#bbf1ff');rect(g,x-2,o.y-2,4,4,'#fff')}}
+ for(let o of projectiles){if(o.kind==='bubble'){drawMidBubble(o);continue}let x=o.x-cam;glow(x,o.y,o.enemy?23:40,o.enemy?'#e0d5a4':'#92e9ff');if(o.kind==='feather'){g.save();g.translate(x,o.y);g.rotate(Math.atan2(o.vy,o.vx)-Math.PI/2);poly(g,[[-6,-9],[7,-3],[0,10]],'#e3f0e2');poly(g,[[-3,-6],[3,-3],[0,6]],'#fffef2');g.restore()}else{rect(g,x-5,o.y-5,10,10,o.enemy?'#8ee0ec':'#bbf1ff');rect(g,x-2,o.y-2,4,4,'#fff')}}
  for(let q of particles){g.globalAlpha=clamp(q.life/q.max,0,1);rect(g,q.x-cam,q.y,q.size,q.size,q.col)}g.globalAlpha=1;g.restore();
  const v=g.createRadialGradient(W/2,H/2,160,W/2,H/2,W*.65);v.addColorStop(0,'#00000000');v.addColorStop(1,'#14233155');g.fillStyle=v;g.fillRect(0,0,W,H);
  if(mode==='dying'||mode==='dead'){g.fillStyle='rgba(5,9,17,'+(.72*clamp(deathTime/DEATH_DURATION,0,1))+')';g.fillRect(0,0,W,H)}
